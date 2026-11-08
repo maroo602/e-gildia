@@ -1,0 +1,2 @@
+.font-pixel { font-family: "Pixelify Sans", ui-monospace, monospace; letter-spacing: .02em; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
