@@ -20,8 +20,6 @@ CREATE TABLE `gildie` (
   `id_gildii` int(11) NOT NULL,
   `nazwa` varchar(100) NOT NULL,
   `opis` text DEFAULT NULL,
-  `avatar_gildii` varchar(50) DEFAULT 'shield',
-  `tlo_szablonu` varchar(255) DEFAULT '',
   `data_utworzenia` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -34,9 +32,6 @@ CREATE TABLE `czlonkowie_gildii` (
   `punkty_xp` int(11) DEFAULT 0,
   `wirtualna_waluta` int(11) DEFAULT 0,
   `kolor_nicku` varchar(100) DEFAULT '',
-  `avatar_ikona` varchar(50) DEFAULT 'user',
-  `ramka_profilu` varchar(100) DEFAULT '',
-  `tytul_kosmetyczny` varchar(100) DEFAULT '',
   `zakupione_nagrody` text DEFAULT NULL,
   `data_dolaczenia` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -55,10 +50,7 @@ CREATE TABLE `zadania` (
   `data_utworzenia` timestamp NOT NULL DEFAULT current_timestamp(),
   `data_zakonczenia` timestamp NULL DEFAULT NULL,
   `zarchiwizowane` tinyint(1) NOT NULL DEFAULT 0,
-  `data_archiwizacji` timestamp NULL DEFAULT NULL,
-  `termin` date DEFAULT NULL,
-  `priorytet` enum('NISKI','SREDNI','WYSOKI','KRYTYCZNY') NOT NULL DEFAULT 'SREDNI',
-  `data_oddania` timestamp NULL DEFAULT NULL
+  `data_archiwizacji` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `przypisanie_zadan` (
@@ -142,19 +134,6 @@ ALTER TABLE `zadania`
 ALTER TABLE `przypisanie_zadan`
   ADD CONSTRAINT `przypisanie_zadan_ibfk_1` FOREIGN KEY (`id_czlonka`) REFERENCES `czlonkowie_gildii` (`id_czlonka`),
   ADD CONSTRAINT `przypisanie_zadan_ibfk_2` FOREIGN KEY (`id_zadania`) REFERENCES `zadania` (`id_zadania`);
-
-CREATE TABLE `komentarze` (
-  `id_komentarza` int(11) NOT NULL AUTO_INCREMENT,
-  `id_zadania` int(11) NOT NULL,
-  `id_czlonka` int(11) DEFAULT NULL,
-  `tresc` text NOT NULL,
-  `data_utworzenia` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id_komentarza`),
-  KEY `idx_komentarz_zadanie` (`id_zadania`),
-  KEY `idx_komentarz_czlonek` (`id_czlonka`),
-  CONSTRAINT `komentarze_ibfk_1` FOREIGN KEY (`id_zadania`) REFERENCES `zadania` (`id_zadania`) ON DELETE CASCADE,
-  CONSTRAINT `komentarze_ibfk_2` FOREIGN KEY (`id_czlonka`) REFERENCES `czlonkowie_gildii` (`id_czlonka`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `opisy_generowane` (
   `rodzaj` varchar(20) NOT NULL,

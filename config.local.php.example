@@ -1,0 +1,7 @@
+<?php
+return [
+    'llm_key'   => '',
+    'llm_model' => 'gpt-4o-mini',
+    'llm_base'  => 'https://api.openai.com/v1',
+
+];

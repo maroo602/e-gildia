@@ -23,11 +23,9 @@ $asset = static fn (string $f): string => "materialy/$f?v=" . (@filemtime(__DIR_
     <div id="root"></div>
 
     <script>
-        window.REWARDS_CATALOG = <?= $json(array_values(rewards())) ?>;
+        window.REWARDS_CATALOG = <?= $json(RewardCatalog::toArray()) ?>;
         window.FANTASY_CLASSES = <?= $json(FANTASY_CLASSES) ?>;
-        window.CYBERPUNK_CLASSES = <?= $json(CYBERPUNK_CLASSES) ?>;
-        window.ACHIEVEMENTS = <?= $json(ACHIEVEMENTS) ?>;
-        window.ON_TIME_BONUS_PERCENT = <?= (int)ON_TIME_BONUS_PERCENT ?>;
+        window.SCIFI_CLASSES = <?= $json(SCIFI_CLASSES) ?>;
     </script>
     <script type="text/babel" src="<?= $asset('app.jsx') ?>"></script>
 </body>
