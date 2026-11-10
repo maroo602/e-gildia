@@ -58,6 +58,49 @@ final class AuthService
     }
 }
 
+final class AchievementService
+{
+    public function __construct(private TaskRepository $tasks, private CommentRepository $comments)
+    {
+    }
+
+    public function stats(array $member): array
+    {
+        $id = (int)$member['id_czlonka'];
+        $onTime = 0;
+        $days = [];
+        $done = $this->tasks->finishedBy($id);
+        foreach ($done as $z) {
+            $finished = $z['data_oddania'] ?? $z['data_zakonczenia'];
+            $onTime += ($z['termin'] !== null && $finished !== null && $finished <= $z['termin'] . ' 23:59:59') ? 1 : 0;
+            if ($z['data_zakonczenia'] !== null) {
+                $days[substr($z['data_zakonczenia'], 0, 10)] = true;
+            }
+        }
+        $days = array_keys($days);
+        sort($days);
+        $best = $run = 0;
+        $prev = null;
+        foreach ($days as $d) {
+            $run = ($prev !== null && (new DateTime($prev))->diff(new DateTime($d))->days === 1) ? $run + 1 : 1;
+            $best = max($best, $run);
+            $prev = $d;
+        }
+        return ['ukonczone' => count($done), 'terminowe' => $onTime, 'komentarze' => $this->comments->countBy($id), 'passa' => $best, 'xp' => (int)$member['punkty_xp']];
+    }
+
+    public function unlocked(array $stats): array
+    {
+        $ids = [];
+        foreach (ACHIEVEMENTS as $a) {
+            if (($stats[$a['metryka']] ?? 0) >= $a['prog']) {
+                $ids[] = $a['id'];
+            }
+        }
+        return $ids;
+    }
+}
+
 final class GuildService
 {
     public function __construct(private GuildRepository $guilds, private Database $db, private Access $access)
@@ -67,7 +110,6 @@ final class GuildService
     public function create(int $uid, string $name, string $desc, string $class): int
     {
         $name !== '' || throw new HttpException('Podaj nazwę gildii.');
-        $this->guilds->membershipsOf($uid) === [] || throw new HttpException('Już należysz do gildii.', 409);
         return $this->db->transaction(function () use ($uid, $name, $desc, $class) {
             $id = $this->guilds->create($name, $desc);
             $this->guilds->addMember($uid, $id, 'MISTRZ_GRY', $class, 100);
@@ -78,13 +120,35 @@ final class GuildService
     public function join(int $uid, int $guildId, string $class): void
     {
         $this->guilds->exists($guildId) || throw new HttpException('Nie znaleziono gildii.', 404);
-        $this->guilds->membershipsOf($uid) === [] || throw new HttpException('Już należysz do gildii.', 409);
+        $this->guilds->member($uid, $guildId) === null || throw new HttpException('Już należysz do tej gildii.', 409);
         $this->db->transaction(function () use ($uid, $guildId, $class) {
             $role = $this->guilds->countMembers($guildId) === 0 ? 'MISTRZ_GRY' : 'GRACZ';
             $this->guilds->addMember($uid, $guildId, $role, $class, 50);
         });
     }
 
+    public function changeRole(int $uid, int $memberId, string $role): void
+    {
+        $target = $this->guilds->memberById($memberId) ?? throw new HttpException('Nie znaleziono członka.', 404);
+        $this->access->master($uid, (int)$target['id_gildii']);
+        if ($role === 'GRACZ' && $target['rola'] === 'MISTRZ_GRY' && $this->guilds->countMasters((int)$target['id_gildii']) <= 1) {
+            throw new HttpException('Gildia musi mieć przynajmniej jednego Mistrza Gry.');
+        }
+        $this->guilds->setRole($memberId, $role);
+    }
+
+    public function removeMember(int $uid, int $memberId): void
+    {
+        $target = $this->guilds->memberById($memberId) ?? throw new HttpException('Nie znaleziono członka.', 404);
+        if ((int)$target['id_uzytkownika'] !== $uid) {
+            $this->access->master($uid, (int)$target['id_gildii']);
+        }
+        try {
+            $this->db->transaction(fn () => $this->guilds->removeMember($memberId));
+        } catch (mysqli_sql_exception $e) {
+            throw $e->getCode() === 1451 ? new HttpException('Nie można usunąć członka, który utworzył zadania w tej gildii.', 409) : $e;
+        }
+    }
 }
 
 final class TaskService
@@ -124,6 +188,7 @@ final class TaskService
             $id = $this->tasks->create([
                 'guild' => $guildId, 'author' => $gm['id_czlonka'], 'title' => $title, 'desc' => $r->str('opis', 5000), 'story' => $r->str('opis_ai', 5000),
                 'xp' => $r->int('xp', 0, MAX_REWARD_VALUE), 'gold' => $r->int('gold', 0, MAX_REWARD_VALUE), 'theme' => $r->oneOf('theme', TASK_THEMES, 'DEFAULT'),
+                'deadline' => $r->date('termin'), 'priority' => $r->oneOf('priorytet', TASK_PRIORITIES, 'SREDNI'),
             ]);
             $this->tasks->replaceAssignments($id, $assignments, false);
         });
@@ -139,7 +204,7 @@ final class TaskService
         $assignments = $this->cleanAssignments($r->list('assignments'), (int)$task['id_gildii']);
         $this->db->transaction(function () use ($r, $taskId, $title, $assignments) {
             $this->tasks->update($taskId, ['title' => $title, 'desc' => $r->str('opis', 5000), 'xp' => $r->int('xp', 0, MAX_REWARD_VALUE),
-                'gold' => $r->int('gold', 0, MAX_REWARD_VALUE)]);
+                'gold' => $r->int('gold', 0, MAX_REWARD_VALUE), 'deadline' => $r->date('termin'), 'priority' => $r->oneOf('priorytet', TASK_PRIORITIES, 'SREDNI')]);
             $this->tasks->replaceAssignments($taskId, $assignments, true);
         });
     }
@@ -166,14 +231,17 @@ final class TaskService
         $this->tasks->setStatus($taskId, $status);
     }
 
-    public function complete(int $uid, int $taskId): void
+    public function complete(int $uid, int $taskId): int
     {
-        $this->db->transaction(function () use ($uid, $taskId) {
+        return $this->db->transaction(function () use ($uid, $taskId) {
             $task = $this->tasks->findForUpdate($taskId) ?? throw new HttpException('Nie znaleziono zadania.', 404);
             $this->access->master($uid, (int)$task['id_gildii']);
-            if ($task['status'] !== 'ZAKONCZONE') {
-                $this->tasks->complete($taskId, (int)$task['nagroda_xp'], (int)$task['nagroda_waluta']);
+            if ($task['status'] === 'ZAKONCZONE') {
+                return 0;
             }
+            $bonus = $this->tasks->deliveredOnTime($taskId) ? ON_TIME_BONUS_PERCENT : 0;
+            $this->tasks->complete($taskId, intdiv((int)$task['nagroda_xp'] * (100 + $bonus), 100), intdiv((int)$task['nagroda_waluta'] * (100 + $bonus), 100));
+            return $bonus;
         });
     }
 
@@ -199,27 +267,69 @@ final class TaskService
     }
 }
 
+final class CommentService
+{
+    public function __construct(private CommentRepository $comments, private TaskService $tasks, private Access $access)
+    {
+    }
+
+    public function add(int $uid, int $taskId, string $text): int
+    {
+        $task = $this->tasks->load($taskId);
+        $member = $this->access->member($uid, (int)$task['id_gildii']);
+        empty($task['zarchiwizowane']) || throw new HttpException('Zadanie jest w archiwum – komentarze są zamknięte.', 409);
+        $text !== '' || throw new HttpException('Napisz treść komentarza.');
+        return $this->comments->add($taskId, (int)$member['id_czlonka'], $text);
+    }
+
+    public function delete(int $uid, int $commentId): void
+    {
+        $comment = $this->comments->find($commentId) ?? throw new HttpException('Nie znaleziono komentarza.', 404);
+        $task = $this->tasks->load((int)$comment['id_zadania']);
+        $me = $this->access->member($uid, (int)$task['id_gildii']);
+        if ((int)$comment['id_czlonka'] !== (int)$me['id_czlonka'] && $me['rola'] !== 'MISTRZ_GRY') {
+            throw new HttpException('Możesz usuwać tylko własne komentarze.', 403);
+        }
+        $this->comments->delete($commentId);
+    }
+}
+
 final class ShopService
 {
-    public function __construct(private GuildRepository $guilds, private Database $db, private Access $access)
+    public function __construct(private GuildRepository $guilds, private AchievementService $achievements, private Database $db, private Access $access)
     {
     }
 
     public function buy(int $uid, int $guildId, int $rewardId): void
     {
         $reward = RewardCatalog::find($rewardId) ?? throw new HttpException('Nie ma takiej nagrody.', 404);
-        $memberId = (int)$this->access->member($uid, $guildId)['id_czlonka'];
+        $member = $reward->forGuild() ? $this->access->master($uid, $guildId) : $this->access->member($uid, $guildId);
+        $memberId = (int)$member['id_czlonka'];
 
-        $this->db->transaction(function () use ($reward, $memberId) {
+        $this->db->transaction(function () use ($reward, $guildId, $member, $memberId) {
             $wallet = $this->guilds->wallet($memberId);
             $owned = $wallet['zakupione_nagrody'] ? (json_decode($wallet['zakupione_nagrody'], true) ?: []) : [];
             if (!in_array($reward->id, $owned, true)) {
+                if ($reward->requires !== null && !in_array($reward->requires, $this->achievements->unlocked($this->achievements->stats($member)), true)) {
+                    $name = array_column(ACHIEVEMENTS, 'nazwa', 'id')[$reward->requires] ?? $reward->requires;
+                    throw new HttpException("Najpierw odblokuj osiągnięcie: $name.", 403);
+                }
                 (int)$wallet['wirtualna_waluta'] >= $reward->cost || throw new HttpException('Nie masz wystarczającej ilości złota.');
                 $owned[] = $reward->id;
                 $this->guilds->spend($memberId, $reward->cost, json_encode($owned));
             }
-            $this->guilds->equip($reward->column(), $reward->value, $memberId);
+            $reward->forGuild() ? $this->guilds->setColumn($reward->column(), $reward->value, $guildId) : $this->guilds->equip($reward->column(), $reward->value, $memberId);
         });
+    }
+
+    public function reset(int $uid, int $guildId): void
+    {
+        $member = $this->access->member($uid, $guildId);
+        $this->guilds->unequipAll((int)$member['id_czlonka']);
+        if ($member['rola'] === 'MISTRZ_GRY') {
+            $this->guilds->setColumn('avatar_gildii', 'shield', $guildId);
+            $this->guilds->setColumn('tlo_szablonu', '', $guildId);
+        }
     }
 }
 

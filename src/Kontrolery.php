@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class AuthController
 {
-    public function __construct(private AuthService $auth, private Session $session)
+    public function __construct(private AuthService $auth, private GuildRepository $guilds, private Session $session)
     {
     }
 
@@ -23,12 +23,23 @@ final class AuthController
         $this->session->logout();
         return [];
     }
+
+    public function updateClass(Request $r, array $p, int $uid): array
+    {
+        $fantasy = $r->body['klasa_fantasy'] ?? '';
+        $scifi = $r->body['klasa_scifi'] ?? '';
+        if (!in_array($fantasy, FANTASY_CLASSES, true) || !in_array($scifi, SCIFI_CLASSES, true)) {
+            throw new HttpException('Nieprawidłowa klasa postaci.');
+        }
+        $this->guilds->setClass($uid, "$fantasy | $scifi");
+        return ['klasa' => "$fantasy | $scifi"];
+    }
 }
 
 final class DataController
 {
     public function __construct(private UserRepository $users, private GuildRepository $guilds, private TaskRepository $tasks,
-                                private DescriptionRepository $descriptions)
+                                private CommentRepository $comments, private AchievementService $achievements, private DescriptionRepository $descriptions)
     {
     }
 
@@ -36,12 +47,18 @@ final class DataController
     {
         $mine = $this->guilds->membershipsOf($uid);
         $ids = $mine ? implode(',', array_map('intval', array_column($mine, 'id_gildii'))) : '0';
+        $stats = [];
+        foreach ($mine as $m) {
+            $stats[(int)$m['id_czlonka']] = $this->achievements->stats($m);
+        }
         return ['data' => [
             'uzytkownicy' => $this->users->visibleTo($uid, $ids),
             'gildie' => $this->guilds->all(),
             'czlonkowie_gildii' => $this->guilds->membersOf($ids),
             'zadania' => $this->tasks->inGuilds($ids),
             'przypisanie_zadan' => $this->tasks->assignmentsInGuilds($ids),
+            'komentarze' => $this->comments->inGuilds($ids),
+            'statystyki' => (object)$stats,
         ]];
     }
 
@@ -75,6 +92,19 @@ final class GuildController
         return ['status' => 201];
     }
 
+    public function changeRole(Request $r, array $p, int $uid): array
+    {
+        $role = $r->oneOf('rola', ['GRACZ', 'MISTRZ_GRY'], '');
+        $role !== '' || throw new HttpException('Nieprawidłowa rola.');
+        $this->guilds->changeRole($uid, $p[0], $role);
+        return [];
+    }
+
+    public function removeMember(Request $r, array $p, int $uid): array
+    {
+        $this->guilds->removeMember($uid, $p[0]);
+        return [];
+    }
 }
 
 final class TaskController
@@ -109,8 +139,7 @@ final class TaskController
 
     public function complete(Request $r, array $p, int $uid): array
     {
-        $this->tasks->complete($uid, $p[0]);
-        return [];
+        return ['bonus' => $this->tasks->complete($uid, $p[0])];
     }
 
     public function archive(Request $r, array $p, int $uid): array
@@ -131,6 +160,24 @@ final class TaskController
     }
 }
 
+final class CommentController
+{
+    public function __construct(private CommentService $comments)
+    {
+    }
+
+    public function add(Request $r, array $p, int $uid): array
+    {
+        return ['status' => 201, 'id_komentarza' => $this->comments->add($uid, $p[0], $r->str('tresc', COMMENT_MAX_LENGTH))];
+    }
+
+    public function delete(Request $r, array $p, int $uid): array
+    {
+        $this->comments->delete($uid, $p[0]);
+        return [];
+    }
+}
+
 final class ShopController
 {
     public function __construct(private ShopService $shop, private DescriptionService $descriptions, private StoryService $stories)
@@ -141,6 +188,12 @@ final class ShopController
     {
         $this->shop->buy($uid, $p[0], $r->int('id_nagrody'));
         return ['status' => 201];
+    }
+
+    public function resetLook(Request $r, array $p, int $uid): array
+    {
+        $this->shop->reset($uid, $p[0]);
+        return [];
     }
 
     public function refreshDescriptions(Request $r, array $p, int $uid): array

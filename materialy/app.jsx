@@ -1,12 +1,16 @@
-const { useState, useMemo, useEffect } = React;
+const { useState, useMemo, useEffect, useRef } = React;
 
 const COLUMNS = [
   ['DO_ZROBIENIA', 'Do zrobienia'], ['W_TRAKCIE', 'W trakcie'], ['DO_WERYFIKACJI', 'Do weryfikacji'], ['ZAKONCZONE', 'Zakończone'],
 ];
 const STATUS_LABEL = Object.fromEntries(COLUMNS.map(([id, label]) => [id, label]));
-
+const PRIORITIES = { NISKI: 'Niski', SREDNI: 'Średni', WYSOKI: 'Wysoki', KRYTYCZNY: 'Krytyczny' };
+const PRIORITY_REWARD = { NISKI: [50, 25], SREDNI: [100, 50], WYSOKI: [150, 75], KRYTYCZNY: [250, 125] };
+const PRIORITY_KEYS = Object.keys(PRIORITIES);
 const THEME_LABEL = { FANTASY: 'Fantasy', SCIFI: 'Sci-Fi', DEFAULT: 'Standardowy' };
 
+const AVATARS = { crown: '👑', sword: '⚔️', rocket: '🚀', cpu: '🤖', shield: '🛡️' };
+const Avatar = ({ name }) => <span>{AVATARS[name] || '👤'}</span>;
 const Gold = ({ n }) => <span className="whitespace-nowrap">🪙 {n}</span>;
 
 const THEMES = {
@@ -17,27 +21,53 @@ const THEMES = {
   SCIFI: { dark: true, header: 'bg-black text-cyan-300 border-b border-cyan-900', page: 'bg-gray-900 text-cyan-50 font-mono', card: 'bg-gray-800 border-cyan-900 text-cyan-50', inset: 'bg-gray-900 border-cyan-900 text-cyan-50',
     field: 'bg-gray-900 border-cyan-800 text-cyan-50', btn: 'bg-cyan-600 hover:bg-cyan-500 text-gray-950 font-bold', bar: 'bg-cyan-400', muted: 'text-slate-300', line: 'border-cyan-900' },
 };
-const buildTheme = (key) => ({ ...(THEMES[key] || THEMES.DEFAULT), key });
+const BACKGROUNDS = {
+  burgund: 'bg-gradient-to-br from-stone-800 via-rose-950 to-stone-900',
+  las: 'bg-gradient-to-br from-stone-800 via-emerald-950 to-stone-900',
+  mglawica: 'bg-gradient-to-br from-zinc-900 via-violet-950 to-zinc-950',
+  blok: 'bg-gradient-to-br from-zinc-950 via-neutral-900 to-black',
+};
+const buildTheme = (key, bg) => {
+  const base = THEMES[key] || THEMES.DEFAULT;
+  return { ...base, key, page: bg ? `${BACKGROUNDS[bg]} text-gray-100 ${base.page.split(' ').pop()}` : base.page, panel: bg ? `${base.page} border-x border-t ${base.line} mt-4` : '' };
+};
 
 const nickClass = (cls, dark) => (cls ? cls.replace(/text-(\w+)-500/g, dark ? 'text-$1-300' : 'text-$1-800') : 'font-medium');
+const getLevel = (xp) => Math.floor((Number(xp) || 0) / 100) + 1;
+const getProgress = (xp) => (Number(xp) || 0) % 100;
 const getClass = (klasa, themeKey) => {
   const parts = (klasa || '').split(' | ');
   return themeKey === 'SCIFI' ? parts[1] || parts[0] : parts[0];
 };
 const fmtDate = (v) => (v ? new Date(String(v).replace(' ', 'T')).toLocaleDateString('pl-PL') : '');
+const daysLeft = (termin) => {
+  if (!termin) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(`${String(termin).slice(0, 10)}T00:00:00`) - today) / 86400000);
+};
+const deadlineLabel = (d) => (d < 0 ? `Po terminie (${-d} dni)` : d === 0 ? 'Termin: dziś' : d === 1 ? 'Termin: jutro' : `Za ${d} dni`);
+const byUrgency = (a, b) =>
+  PRIORITY_KEYS.indexOf(b.priorytet) - PRIORITY_KEYS.indexOf(a.priorytet) ||
+  String(a.termin || '9999').localeCompare(String(b.termin || '9999')) || a.id_zadania - b.id_zadania;
+const statValue = (a, stats) => Number(stats?.[a.metryka]) || 0;
+const unlockedIds = (stats) => ACHIEVEMENTS.filter((a) => statValue(a, stats) >= a.prog).map((a) => a.id);
 const NUMERIC = {
   uzytkownicy: ['id_uzytkownika'], gildie: ['id_gildii'],
   czlonkowie_gildii: ['id_czlonka', 'id_uzytkownika', 'id_gildii', 'punkty_xp', 'wirtualna_waluta'],
   zadania: ['id_zadania', 'id_gildii', 'utworzone_przez', 'nagroda_xp', 'nagroda_waluta', 'zarchiwizowane'],
-  przypisanie_zadan: ['id_czlonka', 'id_zadania'],
+  przypisanie_zadan: ['id_czlonka', 'id_zadania'], komentarze: ['id_komentarza', 'id_zadania', 'id_czlonka'],
 };
-const EMPTY = { ...Object.fromEntries(Object.keys(NUMERIC).map((k) => [k, []])) };
+const EMPTY = { ...Object.fromEntries(Object.keys(NUMERIC).map((k) => [k, []])), statystyki: {} };
 
 const BTN = 'rounded-sm px-3 py-1.5 text-sm disabled:opacity-50';
 const INPUT = 'w-full px-2 py-1.5 border rounded-sm text-sm';
 
 function Logo({ theme, big }) {
   return <img src={`materialy/logo-${theme === 'SCIFI' ? 'scifi' : 'fantasy'}.svg`} alt="e-Gildia" className={big ? 'w-20' : 'w-9'} />;
+}
+
+function Bar({ t, pct }) {
+  return <div className={`w-full h-2 rounded-sm ${t.dark ? 'bg-gray-700' : 'bg-gray-300'}`}><div className={`h-2 rounded-sm ${t.bar}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>;
 }
 
 function Modal({ title, onClose, t, children }) {
@@ -50,6 +80,18 @@ function Modal({ title, onClose, t, children }) {
         </div>
         {children}
       </div>
+    </div>
+  );
+}
+
+function Toasts({ items }) {
+  return (
+    <div className="fixed bottom-4 right-4 z-[60] space-y-2" role="status">
+      {items.map((n) => (
+        <div key={n.id} className={`px-4 py-2 rounded-sm text-sm text-white shadow ${n.error ? 'bg-red-600' : 'bg-green-700'}`}>
+          <b>{n.title}</b> {n.message}
+        </div>
+      ))}
     </div>
   );
 }
@@ -101,11 +143,41 @@ function AuthScreen({ t, onSubmit }) {
 const ROLE_LABEL = { MISTRZ_GRY: 'Mistrz Gry', GRACZ: 'Gracz' };
 const TABS = [['kanban', 'Tablica'], ['guild', 'Gildia'], ['shop', 'Sklep'], ['profile', 'Profil']];
 
+function Header({ t, tab, setTab, guild, member, user, onLogout }) {
+  return (
+    <header className={t.header}>
+      <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <button onClick={() => setTab('kanban')} className="flex items-center gap-2">
+          <Logo theme={t.key} />
+          <span className="font-pixel font-bold text-xl">e-Gildia</span>
+        </button>
+        <nav className="flex gap-4 text-sm">
+          {TABS.map(([id, label]) => (
+            <button key={id} onClick={() => setTab(id)} className={tab === id ? 'underline underline-offset-4 font-semibold' : 'opacity-80 hover:opacity-100'}>{label}</button>
+          ))}
+        </nav>
+        {member && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm md:ml-auto md:pl-4 md:border-l border-white/30">
+            {guild && <span><Avatar name={guild.avatar_gildii} /> {guild.nazwa}</span>}
+            <span>Klasa: <b>{getClass(member.klasa_postaci, t.key)}</b></span>
+            <span>Poziom: <b>{getLevel(member.punkty_xp)}</b></span>
+            <span>Złoto: <b><Gold n={member.wirtualna_waluta} /></b></span>
+          </div>
+        )}
+        <div className={`flex items-center gap-4 text-sm ${member ? '' : 'ml-auto'}`}>
+          <span className={`${member?.ramka_profilu || ''} rounded-full px-2`}><Avatar name={member?.avatar_ikona} /> {user?.nazwa_uzytkownika}</span>
+          <button onClick={onLogout} className="underline">Wyloguj</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 function TaskModal({ t, task, members, initialAssignments, onClose, onSubmit, onGenerate, onThemeChange }) {
   const [f, setF] = useState(task ? {
     title: task.tytul, basic: task.opis_podstawowy || '', ai: '', theme: 'FANTASY', xp: task.nagroda_xp, gold: task.nagroda_waluta,
-    assignments: initialAssignments,
-  } : { title: '', basic: '', ai: '', theme: 'FANTASY', xp: 100, gold: 50, assignments: [] });
+    termin: task.termin ? String(task.termin).slice(0, 10) : '', priorytet: task.priorytet, assignments: initialAssignments,
+  } : { title: '', basic: '', ai: '', theme: 'FANTASY', xp: 100, gold: 50, termin: '', priorytet: 'SREDNI', assignments: [] });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
@@ -137,9 +209,16 @@ function TaskModal({ t, task, members, initialAssignments, onClose, onSubmit, on
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs">Termin<input type="date" value={f.termin} onChange={(e) => set('termin', e.target.value)} className={field} /></label>
+          <label className="text-xs">Priorytet
+            <select value={f.priorytet} onChange={(e) => setF((p) => ({ ...p, priorytet: e.target.value, ...(task ? {} : { xp: PRIORITY_REWARD[e.target.value][0], gold: PRIORITY_REWARD[e.target.value][1] }) }))} className={field}>
+              {PRIORITY_KEYS.map((p) => <option key={p} value={p}>{PRIORITIES[p]}</option>)}
+            </select>
+          </label>
           <label className="text-xs">Nagroda XP<input type="number" min="0" value={f.xp} onChange={(e) => set('xp', e.target.value)} className={field} /></label>
           <label className="text-xs">Nagroda złota<input type="number" min="0" value={f.gold} onChange={(e) => set('gold', e.target.value)} className={field} /></label>
         </div>
+        {f.termin && <p className={`text-xs ${t.muted}`}>Oddanie do końca terminu daje +{ON_TIME_BONUS_PERCENT}% XP i złota.</p>}
         <div className="space-y-1">
           <div className="flex justify-between text-xs font-semibold">
             Przypisani członkowie
@@ -161,25 +240,53 @@ function TaskModal({ t, task, members, initialAssignments, onClose, onSubmit, on
   );
 }
 
-function TaskDetail({ t, task, assigns, membersById, onClose }) {
+function TaskDetail({ t, task, assigns, membersById, comments, me, isGM, onClose, onAdd, onDelete }) {
+  const [text, setText] = useState('');
+  const archived = !!task.zarchiwizowane;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (text.trim() && (await onAdd(task.id_zadania, text.trim()))) setText('');
+  };
   return (
     <Modal title={task.tytul} onClose={onClose} t={t}>
-      <p className="text-xs">{STATUS_LABEL[task.status]}{task.zarchiwizowane ? ' (archiwum)' : ''} · {task.nagroda_xp} XP · <Gold n={task.nagroda_waluta} /></p>
+      <p className="text-xs">{STATUS_LABEL[task.status]}{archived ? ' (archiwum)' : ''} · priorytet: {PRIORITIES[task.priorytet]} · {task.termin ? `termin: ${fmtDate(task.termin)}` : 'bez terminu'} · {task.nagroda_xp} XP · <Gold n={task.nagroda_waluta} /></p>
       {task.opis_fabularny_ai && <p className={`italic text-sm ${t.muted}`}>{task.opis_fabularny_ai}</p>}
       {task.opis_podstawowy && <p className="text-sm whitespace-pre-wrap">{task.opis_podstawowy}</p>}
       {assigns.map((a) => (
         <p key={a.id_czlonka} className="text-xs"><b>{membersById.get(a.id_czlonka)?.user?.nazwa_uzytkownika}</b>: {a.czynnosc} ({STATUS_LABEL[a.status_zad]})</p>
       ))}
+      <h4 className="font-semibold border-t pt-2">Komentarze ({comments.length})</h4>
+      <ul className="space-y-2 max-h-52 overflow-y-auto">
+        {comments.map((c) => {
+          const author = membersById.get(c.id_czlonka);
+          return (
+            <li key={c.id_komentarza} className={`border rounded-sm p-2 text-sm ${t.inset}`}>
+              <div className="text-xs flex justify-between">
+                <span><b>{author?.user?.nazwa_uzytkownika || 'Były członek'}</b> · {fmtDate(c.data_utworzenia)}</span>
+                {!archived && (isGM || c.id_czlonka === me?.id_czlonka) && <button className="underline" onClick={() => onDelete(c.id_komentarza)}>Usuń</button>}
+              </div>
+              {c.tresc}
+            </li>
+          );
+        })}
+      </ul>
+      {archived ? <p className={`text-xs ${t.muted}`}>Zadanie w archiwum, komentarze zamknięte.</p> : (
+        <form onSubmit={submit} className="flex gap-2">
+          <textarea rows={2} maxLength={1000} placeholder="Napisz komentarz…" value={text} onChange={(e) => setText(e.target.value)} className={`${INPUT} ${t.field}`} />
+          <button className={`${BTN} ${t.btn}`} disabled={!text.trim()}>Wyślij</button>
+        </form>
+      )}
     </Modal>
   );
 }
 
-function TaskCard({ task, assigns, membersById, me, isGM, t, onOpen, onDragStart, onEdit, onDelete, onSubtask, onPickTheme, onArchive }) {
+function TaskCard({ task, assigns, membersById, me, isGM, t, comments, onOpen, onDragStart, onEdit, onDelete, onSubtask, onPickTheme, onArchive }) {
   const done = task.status === 'ZAKONCZONE';
+  const d = done ? null : daysLeft(task.termin);
   const finished = assigns.filter((a) => a.status_zad === 'ZAKONCZONE').length;
   return (
     <div draggable={!done} onDragStart={onDragStart} onClick={(e) => { if (!e.target.closest('select, button')) onPickTheme(task.theme || 'DEFAULT'); }}
-      className={`p-3 border rounded-sm space-y-2 ${done ? '' : 'cursor-grab'} ${t.inset}`}>
+      className={`p-3 border rounded-sm space-y-2 ${done ? '' : 'cursor-grab'} ${d !== null && d < 0 ? 'border-l-4 border-l-red-600' : ''} ${t.inset}`}>
       <div className="flex justify-between gap-2">
         <button onClick={() => onOpen(task.id_zadania)} className="font-semibold text-sm text-left underline">{task.tytul}</button>
         {isGM && (
@@ -192,6 +299,9 @@ function TaskCard({ task, assigns, membersById, me, isGM, t, onOpen, onDragStart
       {task.opis_fabularny_ai && <p className={`text-xs italic ${t.muted}`}>{task.opis_fabularny_ai}</p>}
       <div className="text-xs flex flex-wrap gap-x-3">
         <span>{task.nagroda_xp} XP</span><Gold n={task.nagroda_waluta} />
+        {task.priorytet !== 'SREDNI' && <span>Priorytet: {PRIORITIES[task.priorytet]}</span>}
+        {d !== null && <span className={d < 0 ? 'text-red-600 font-semibold' : ''}>{deadlineLabel(d)}</span>}
+        <button onClick={() => onOpen(task.id_zadania)}>Komentarze: {comments}</button>
         {assigns.length > 0 && <span>{finished}/{assigns.length} gotowe</span>}
       </div>
       {assigns.map((a) => {
@@ -214,7 +324,7 @@ function TaskCard({ task, assigns, membersById, me, isGM, t, onOpen, onDragStart
   );
 }
 
-function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, membersById, me, isGM, handlers }) {
+function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, membersById, me, isGM, commentsByTask, handlers }) {
   const [dragged, setDragged] = useState(null);
   const [view, setView] = useState('board');
   return (
@@ -244,7 +354,7 @@ function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, members
               {id === 'ZAKONCZONE' && isGM && tasksByStatus[id].length > 1 && <button onClick={handlers.onArchiveAll} className="text-xs underline">Archiwizuj wszystkie</button>}
               {tasksByStatus[id].map((x) => (
                 <TaskCard key={x.id_zadania} task={x} assigns={assignsByTask.get(x.id_zadania) || []} membersById={membersById} me={me} isGM={isGM} t={t}
-                  onDragStart={() => setDragged(x.id_zadania)} {...handlers} />
+                  comments={(commentsByTask.get(x.id_zadania) || []).length} onDragStart={() => setDragged(x.id_zadania)} {...handlers} />
               ))}
             </div>
           ))}
@@ -254,127 +364,219 @@ function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, members
   );
 }
 
-function GuildTab({ t, themeKey, guilds, currentGuild, members, on }) {
+const Section = ({ t, title, right, center, children }) => (
+  <section className="space-y-2">
+    <div className={`flex items-baseline border-b pb-1 ${center ? 'justify-center' : 'justify-between'} ${t.line}`}>
+      <h2 className="font-bold">{title}</h2>
+      {right}
+    </div>
+    {children}
+  </section>
+);
+
+const SideMenu = ({ t, items, value, onPick }) => (
+  <nav className={`flex md:flex-col flex-wrap gap-x-4 gap-y-1 md:border-r md:pr-4 text-sm ${t.line}`}>
+    {items.map(([id, label, extra]) => (
+      <button key={id} onClick={() => onPick(id)} className={`text-left ${value === id ? 'font-bold underline underline-offset-4' : 'opacity-75 hover:opacity-100'}`}>{label}{extra}</button>
+    ))}
+  </nav>
+);
+
+function GuildTab({ t, themeKey, guilds, myGuildIds, currentGuildId, currentGuild, members, ranking, me, isGM, on }) {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
-  const head = (title) => <h2 className={`font-bold border-b pb-1 ${t.line}`}>{title}</h2>;
-  if (!currentGuild) {
-    return (
-      <div className="max-w-3xl mx-auto space-y-8">
-        <h1 className="text-2xl font-bold">Nie należysz do żadnej gildii</h1>
-        <section className="space-y-2">
-          {head('Dołącz do gildii')}
-          <ul>
-            {guilds.map((g) => (
-              <li key={g.id_gildii} className={`py-2 flex items-center gap-3 border-b ${t.line}`}>
-                <div className="flex-1">
-                  <div className="font-semibold text-sm">🛡️ {g.nazwa}</div>
-                  <div className={`text-xs ${t.muted}`}>{g.opis}</div>
-                </div>
-                <button onClick={() => on.join(g.id_gildii)} className={`${BTN} ${t.btn}`}>Dołącz</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="space-y-2">
-          {head('Załóż gildię')}
-          <form className="space-y-2 max-w-md" onSubmit={(e) => { e.preventDefault(); on.create(name.trim(), desc.trim()); setName(''); setDesc(''); }}>
+  const [creating, setCreating] = useState(false);
+  return (
+    <div className="grid md:grid-cols-[13rem_1fr] gap-6">
+      <aside className="space-y-3">
+        <h2 className="font-bold">Gildie</h2>
+        <ul className="space-y-1 text-sm">
+          {guilds.map((g) => (
+            <li key={g.id_gildii} className="flex justify-between gap-2">
+              {myGuildIds.has(g.id_gildii)
+                ? <button onClick={() => on.enter(g.id_gildii)} className={currentGuildId === g.id_gildii ? 'font-bold underline underline-offset-4' : 'opacity-75 hover:opacity-100'}><Avatar name={g.avatar_gildii} /> {g.nazwa}</button>
+                : <><span><Avatar name={g.avatar_gildii} /> {g.nazwa}</span><button onClick={() => on.join(g.id_gildii)} className="underline">Dołącz</button></>}
+            </li>
+          ))}
+        </ul>
+        <button onClick={() => setCreating(!creating)} className="text-sm underline">{creating ? 'Anuluj' : '+ Załóż gildię'}</button>
+        {creating && (
+          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); on.create(name.trim(), desc.trim()); setName(''); setDesc(''); setCreating(false); }}>
             <input required placeholder="Nazwa gildii" value={name} onChange={(e) => setName(e.target.value)} className={`${INPUT} ${t.field}`} />
             <textarea rows={2} placeholder="Opis" value={desc} onChange={(e) => setDesc(e.target.value)} className={`${INPUT} ${t.field}`} />
             <button className={`${BTN} ${t.btn}`}>Utwórz gildię</button>
           </form>
-        </section>
+        )}
+      </aside>
+
+      <div className="space-y-6 min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-bold">{currentGuild ? <><Avatar name={currentGuild.avatar_gildii} /> {currentGuild.nazwa}</> : 'Nie należysz do żadnej gildii'}</h1>
+            {currentGuild?.opis && <p className={`text-sm ${t.muted}`}>{currentGuild.opis}</p>}
+          </div>
+          {currentGuildId && <button onClick={() => on.leave(currentGuildId)} className="text-sm underline text-red-600">Opuść gildię</button>}
+        </div>
+
+        {currentGuild && (
+          <Section t={t} title={`Członkowie (${members.length})`}>
+            <ul>
+              {members.map((m) => (
+                <li key={m.id_czlonka} className={`py-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-b text-sm ${t.line}`}>
+                  <div className="flex-1 min-w-[11rem]">
+                    <span className={`${nickClass(m.kolor_nicku, t.dark)} ${m.ramka_profilu || ''} rounded-full px-1`}><Avatar name={m.avatar_ikona} /> {m.user?.nazwa_uzytkownika}</span>
+                    {m.tytul_kosmetyczny && <span className={`text-xs italic ml-2 ${t.muted}`}>« {m.tytul_kosmetyczny} »</span>}
+                    <div className={`text-xs ${t.muted}`}>{getClass(m.klasa_postaci, themeKey)} · poziom {getLevel(m.punkty_xp)}</div>
+                  </div>
+                  {isGM ? (
+                    <select aria-label={`Rola: ${m.user?.nazwa_uzytkownika}`} value={m.rola} onChange={(e) => on.role(m.id_czlonka, e.target.value)} className={`border rounded-sm ${t.field}`}>
+                      <option value="GRACZ">GRACZ</option><option value="MISTRZ_GRY">MISTRZ_GRY</option>
+                    </select>
+                  ) : <span>{m.rola}</span>}
+                  <Gold n={m.wirtualna_waluta} />
+                  {isGM && m.id_czlonka !== me?.id_czlonka && <button aria-label="Usuń członka" className="underline text-red-600" onClick={() => on.remove(m.id_czlonka)}>Usuń</button>}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        {ranking.length > 0 && (
+          <Section t={t} title="Ranking (XP)">
+            <ol className="text-sm list-decimal pl-5">
+              {ranking.map((m) => <li key={m.id_czlonka}>{m.user?.nazwa_uzytkownika}: poziom {getLevel(m.punkty_xp)}, {m.punkty_xp} XP</li>)}
+            </ol>
+          </Section>
+        )}
       </div>
-    );
-  }
-  return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">🛡️ {currentGuild.nazwa}</h1>
-        {currentGuild.opis && <p className={`text-sm ${t.muted}`}>{currentGuild.opis}</p>}
-      </div>
-      <section className="space-y-2">
-        {head(`Członkowie (${members.length})`)}
-        <ul>
-          {members.map((m) => (
-            <li key={m.id_czlonka} className={`py-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-b text-sm ${t.line}`}>
-              <div className="flex-1 min-w-[11rem]">
-                <span className={nickClass(m.kolor_nicku, t.dark)}>👤 {m.user?.nazwa_uzytkownika}</span>
-                <div className={`text-xs ${t.muted}`}>{getClass(m.klasa_postaci, themeKey)} · {m.punkty_xp} XP</div>
-              </div>
-              <span>{ROLE_LABEL[m.rola] || m.rola}</span>
-              <Gold n={m.wirtualna_waluta} />
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }
 
-function ShopTab({ t, member, userName, isGM, owned, opisy, onRefresh, onBuy }) {
+const EQUIP_FIELD = { kolor: 'kolor_nicku', avatar: 'avatar_ikona', ramka: 'ramka_profilu', tytul: 'tytul_kosmetyczny' };
+const isEquipped = (r, member, guild) =>
+  r.typ === 'gildia_avatar' ? guild?.avatar_gildii === r.wartosc : r.typ === 'gildia_tlo' ? guild?.tlo_szablonu === r.wartosc : member?.[EQUIP_FIELD[r.typ]] === r.wartosc;
+
+function Preview({ r, t, userName }) {
+  const box = `h-10 w-20 flex items-center justify-center border rounded-sm overflow-hidden ${t.inset}`;
+  if (r.typ === 'kolor') return <div className={box}><span className={`truncate text-xs ${nickClass(r.wartosc, t.dark)}`}>{userName}</span></div>;
+  if (r.typ === 'avatar' || r.typ === 'gildia_avatar') return <div className={`${box} text-xl`}><Avatar name={r.wartosc} /></div>;
+  if (r.typ === 'ramka') return <div className={box}><span className={`rounded-full px-2 ${r.wartosc}`}>👤</span></div>;
+  if (r.typ === 'tytul') return <div className={`${box} italic text-xs text-center px-1`}>« {r.wartosc} »</div>;
+  return <div className={`h-10 w-20 rounded-sm border ${BACKGROUNDS[r.wartosc]}`} />;
+}
+
+const SHOP_CATEGORIES = [['all', 'Wszystko'], ['kolor', 'Kolory nicku'], ['avatar', 'Awatary'], ['ramka', 'Ramki'], ['tytul', 'Tytuły'], ['osiag', 'Za osiągnięcia']];
+const SHOP_GUILD_CATEGORIES = [['gildia_avatar', 'Herby gildii'], ['gildia_tlo', 'Tła gildii']];
+
+function ShopTab({ t, member, guild, userName, isGM, owned, unlocked, opisy, onRefresh, onBuy, onReset }) {
+  const [filter, setFilter] = useState('all');
   const [busy, setBusy] = useState(false);
   const gold = Number(member?.wirtualna_waluta) || 0;
+  const categories = isGM ? [...SHOP_CATEGORIES, ...SHOP_GUILD_CATEGORIES] : SHOP_CATEGORIES;
+  const items = REWARDS_CATALOG.filter((r) => (r.cel === 'GRACZ' || isGM) && (filter === 'all' || (filter === 'osiag' ? !!r.wymaga : r.typ === filter)));
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold">Sklep</h1>
         <div className="flex flex-wrap items-baseline gap-x-4 text-sm">
           <span className="text-base font-bold">Masz: <Gold n={gold} /></span>
+          <button onClick={onReset} className="underline">Przywróć ustawienia domyślne</button>
           {isGM && <button disabled={busy} onClick={async () => { setBusy(true); await onRefresh(); setBusy(false); }} className="underline">{busy ? 'Generuję…' : 'Odśwież opisy AI'}</button>}
         </div>
       </div>
-      {['FANTASY', 'SCIFI'].map((group) => (
-        <section key={group} className="space-y-2">
-          <h2 className={`font-bold border-b pb-1 ${t.line}`}>{THEME_LABEL[group]}</h2>
-          <ul>
-            {REWARDS_CATALOG.filter((r) => r.motyw === group).map((r) => {
-          const has = owned.includes(r.id_nagrody);
-          const equipped = has && member?.kolor_nicku === r.wartosc;
-          return (
-            <li key={r.id_nagrody} className={`py-3 grid grid-cols-[5rem_1fr] sm:grid-cols-[5rem_1fr_auto] gap-x-3 gap-y-2 items-center border-b text-sm ${t.line}`}>
-              <div className={`h-10 flex items-center justify-center border rounded-sm overflow-hidden ${t.inset}`}><span className={`truncate text-xs ${nickClass(r.wartosc, t.dark)}`}>{userName}</span></div>
-              <div className="min-w-0">
-                <div className="font-semibold">{r.nazwa}</div>
-                <div className={`text-xs ${t.muted}`}>{opisy[r.id_nagrody] || r.opis}</div>
-              </div>
-              <div className="col-span-2 sm:col-span-1 flex sm:flex-col items-center justify-between gap-2 sm:w-32">
-                <b>{has ? 'Masz' : <Gold n={r.koszt} />}</b>
-                <button onClick={() => onBuy(r)} disabled={equipped || (!has && gold < r.koszt)} className={`sm:w-full ${BTN} ${t.btn}`}>
-                  {equipped ? 'Założone' : has ? 'Załóż' : gold < r.koszt ? 'Za mało złota' : 'Kup i załóż'}
-                </button>
-              </div>
-            </li>
-          );
-            })}
-          </ul>
-        </section>
-      ))}
+      <div className="grid md:grid-cols-[11rem_1fr] gap-6">
+        <SideMenu t={t} items={categories} value={filter} onPick={setFilter} />
+        <ul className="min-w-0">
+          {items.map((r) => {
+            const has = owned.includes(r.id_nagrody);
+            const need = r.wymaga && ACHIEVEMENTS.find((a) => a.id === r.wymaga);
+            const locked = !has && need && !unlocked.includes(need.id);
+            const equipped = has && isEquipped(r, member, guild);
+            return (
+              <li key={r.id_nagrody} className={`py-3 grid grid-cols-[5rem_1fr] sm:grid-cols-[5rem_1fr_auto] gap-x-3 gap-y-2 items-center border-b text-sm ${t.line}`}>
+                <Preview r={r} t={t} userName={userName} />
+                <div className="min-w-0">
+                  <div className="font-semibold">{r.nazwa} <span className={`font-normal text-xs ${t.muted}`}>· {THEME_LABEL[r.motyw]}</span></div>
+                  <div className={`text-xs ${t.muted}`}>{opisy[r.id_nagrody] || r.opis}</div>
+                  {need && <div className="text-xs">{locked ? 'Wymaga osiągnięcia' : 'Odblokowane przez'}: {need.nazwa}</div>}
+                </div>
+                <div className="col-span-2 sm:col-span-1 flex sm:flex-col items-center justify-between gap-2 sm:w-32">
+                  <b>{has ? 'Masz' : <Gold n={r.koszt} />}</b>
+                  <button onClick={() => onBuy(r)} disabled={equipped || locked || (!has && gold < r.koszt)} className={`sm:w-full ${BTN} ${t.btn}`}>
+                    {equipped ? 'Założone' : has ? 'Załóż' : locked ? 'Zablokowane' : gold < r.koszt ? 'Za mało złota' : 'Kup i załóż'}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
 
-function ProfileTab({ t, user, member, guild }) {
+function ProfileTab({ t, themeKey, user, member, guild, stats, onClassSave }) {
+  const [fantasy, setFantasy] = useState(FANTASY_CLASSES[0]);
+  const [scifi, setScifi] = useState(SCIFI_CLASSES[0]);
+  useEffect(() => {
+    const [a, b] = (member?.klasa_postaci || '').split(' | ');
+    if (a) setFantasy(a);
+    if (b) setScifi(b);
+  }, [member?.klasa_postaci]);
   const row = (label, value) => <div className={`flex justify-between py-1 border-b ${t.line}`}><span className={t.muted}>{label}</span><b>{value}</b></div>;
-  const [fantasy, scifi] = (member?.klasa_postaci || '').split(' | ');
   return (
     <div className="max-w-2xl mx-auto space-y-8 text-center">
       <div>
-        <h1 className="text-2xl font-bold">👤 <span className={nickClass(member?.kolor_nicku, t.dark)}>{user.nazwa_uzytkownika}</span></h1>
+        <h1 className="text-2xl font-bold">
+          <Avatar name={member?.avatar_ikona} /> <span className={`${nickClass(member?.kolor_nicku, t.dark)} ${member?.ramka_profilu || ''} rounded-full px-2`}>{user.nazwa_uzytkownika}</span>
+        </h1>
         {member && <div className="text-lg font-semibold">{ROLE_LABEL[member.rola] || member.rola}</div>}
+        {member?.tytul_kosmetyczny && <div className={`text-sm italic ${t.muted}`}>« {member.tytul_kosmetyczny} »</div>}
         <div className={`text-sm ${t.muted}`}>{user.email}</div>
       </div>
       {member && (
-        <section className="space-y-2">
-          <h2 className={`font-bold border-b pb-1 ${t.line}`}>Postać</h2>
-          <div className="text-sm max-w-md mx-auto text-left">
-            {row('Gildia', guild?.nazwa)}
-            {row('Klasa (Fantasy)', fantasy)}
-            {row('Klasa (Sci-Fi)', scifi)}
-            {row('Doświadczenie', `${member.punkty_xp} XP`)}
-            {row('Złoto', <Gold n={member.wirtualna_waluta} />)}
-          </div>
-        </section>
+        <>
+          <Section center t={t} title="Postać">
+            <div className="text-sm max-w-md mx-auto text-left">
+              {row('Gildia', guild?.nazwa)}
+              {row('Ranga', ROLE_LABEL[member.rola] || member.rola)}
+              {row('Klasa', getClass(member.klasa_postaci, themeKey))}
+              {row('Złoto', <Gold n={member.wirtualna_waluta} />)}
+            </div>
+            <div className="max-w-md mx-auto">
+              <div className="flex justify-between text-xs mb-1"><span>Poziom {getLevel(member.punkty_xp)}</span><span>{member.punkty_xp} XP</span></div>
+              <Bar t={t} pct={getProgress(member.punkty_xp)} />
+            </div>
+          </Section>
+
+          <Section center t={t} title="Zmiana klasy">
+            <div className="grid sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left">
+              <label className="text-xs">Fantasy
+                <select aria-label="Klasa fantasy" value={fantasy} onChange={(e) => setFantasy(e.target.value)} className={`${INPUT} ${t.field}`}>{FANTASY_CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+              </label>
+              <label className="text-xs">Sci-Fi
+                <select aria-label="Klasa sci-fi" value={scifi} onChange={(e) => setScifi(e.target.value)} className={`${INPUT} ${t.field}`}>{SCIFI_CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+              </label>
+            </div>
+            <button onClick={() => onClassSave(fantasy, scifi)} disabled={`${fantasy} | ${scifi}` === member.klasa_postaci} className={`${BTN} ${t.btn}`}>Zapisz klasę</button>
+          </Section>
+
+          <Section center t={t} title={`Osiągnięcia (${unlockedIds(stats).length}/${ACHIEVEMENTS.length})`}>
+            <ul className="text-left max-w-xl mx-auto">
+              {ACHIEVEMENTS.map((a) => {
+                const val = statValue(a, stats);
+                return (
+                  <li key={a.id} className={`py-2 border-b ${t.line} ${val >= a.prog ? '' : 'opacity-70'}`}>
+                    <div className="flex justify-between text-sm"><b>{a.nazwa}</b><span>{val >= a.prog ? 'zdobyte' : `${val}/${a.prog}`}</span></div>
+                    <div className={`text-xs ${t.muted}`}>{a.opis}</div>
+                    <Bar t={t} pct={(val / a.prog) * 100} />
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        </>
       )}
     </div>
   );
@@ -383,14 +585,22 @@ function ProfileTab({ t, user, member, guild }) {
 function App() {
   const [data, setData] = useState(EMPTY);
   const [userId, setUserId] = useState(null);
+  const [guildId, setGuildId] = useState(null);
   const [tab, setTab] = useState('kanban');
   const [globalTheme, setGlobalTheme] = useState('DEFAULT');
+  const [toasts, setToasts] = useState([]);
   const [modal, setModal] = useState(null);
   const [aiDesc, setAiDesc] = useState({});
   const [chosenClass, setChosenClass] = useState(`${FANTASY_CLASSES[0]} | ${SCIFI_CLASSES[0]}`);
+  const prevUnlocked = useRef(null);
+  const toastId = useRef(0);
 
-  const notify = (title, message) => alert(`${title}: ${message}`);
-  const resetSession = () => { setUserId(null); setData(EMPTY); setGlobalTheme('DEFAULT'); setTab('kanban'); setModal(null); setAiDesc({}); };
+  const notify = (title, message = '', error = false) => {
+    const id = ++toastId.current;
+    setToasts((p) => [{ id, title, message, error }, ...p.slice(0, 2)]);
+    setTimeout(() => setToasts((p) => p.filter((n) => n.id !== id)), 4000);
+  };
+  const resetSession = () => { setUserId(null); setGuildId(null); setData(EMPTY); setGlobalTheme('DEFAULT'); setTab('kanban'); setModal(null); setAiDesc({}); };
 
   const api = async (method, path, body, errorTitle = 'Błąd') => {
     try {
@@ -398,29 +608,30 @@ function App() {
       const json = await res.json();
       if (!json.success) {
         if (json.code === 'AUTH' && userId) resetSession();
-        notify(errorTitle, json.error || 'Operacja nie powiodła się.');
+        notify(errorTitle, json.error || 'Operacja nie powiodła się.', true);
       }
       return json;
     } catch (e) {
-      notify('Błąd sieci', 'Nie udało się połączyć z serwerem.');
+      notify('Błąd sieci', 'Nie udało się połączyć z serwerem.', true);
       return null;
     }
   };
   const fetchData = async () => {
     const res = await api('GET', 'dane');
     if (!res?.success) return null;
-    const fixed = {};
+    const fixed = { statystyki: Array.isArray(res.data.statystyki) ? {} : res.data.statystyki };
     for (const [table, keys] of Object.entries(NUMERIC)) {
       fixed[table] = res.data[table].map((row) => { const o = { ...row }; keys.forEach((k) => { if (o[k] != null) o[k] = Number(o[k]); }); return o; });
     }
     setData(fixed);
     return fixed;
   };
-  const act = async (method, path, body, after) => {
-    const res = await api(method, path, body);
+  const act = async (method, path, body, toast, after, errorTitle) => {
+    const res = await api(method, path, body, errorTitle);
     if (res?.success) {
       await fetchData();
       after?.(res);
+      if (toast) { const [title, msg] = typeof toast === 'function' ? toast(res) : toast; notify(title, msg); }
     }
     return res;
   };
@@ -428,19 +639,23 @@ function App() {
   const usersById = useMemo(() => new Map(data.uzytkownicy.map((u) => [u.id_uzytkownika, u])), [data.uzytkownicy]);
   const taskById = useMemo(() => new Map(data.zadania.map((z) => [z.id_zadania, z])), [data.zadania]);
   const user = usersById.get(userId);
-  const guildId = data.czlonkowie_gildii.find((m) => m.id_uzytkownika === userId)?.id_gildii ?? null;
   const guild = data.gildie.find((g) => g.id_gildii === guildId);
+  const myGuildIds = new Set(data.czlonkowie_gildii.filter((m) => m.id_uzytkownika === userId).map((m) => m.id_gildii));
   const members = useMemo(() => data.czlonkowie_gildii.filter((m) => m.id_gildii === guildId).map((m) => ({ ...m, user: usersById.get(m.id_uzytkownika) })), [data.czlonkowie_gildii, guildId, usersById]);
   const membersById = new Map(members.map((m) => [m.id_czlonka, m]));
   const me = members.find((m) => m.id_uzytkownika === userId);
   const isGM = me?.rola === 'MISTRZ_GRY';
+  const myStats = (me && data.statystyki[me.id_czlonka]) || {};
+  const unlocked = unlockedIds(myStats);
+  const ranking = [...members].sort((a, b) => b.punkty_xp - a.punkty_xp).slice(0, 5);
   const guildTasks = data.zadania.filter((x) => x.id_gildii === guildId);
   const group = (list, key) => list.reduce((map, x) => map.set(x[key], [...(map.get(x[key]) || []), x]), new Map());
   const assignsByTask = useMemo(() => group(data.przypisanie_zadan, 'id_zadania'), [data.przypisanie_zadan]);
-  const tasksByStatus = Object.fromEntries(COLUMNS.map(([id]) => [id, guildTasks.filter((x) => !x.zarchiwizowane && x.status === id).sort((a, b) => a.id_zadania - b.id_zadania)]));
+  const commentsByTask = useMemo(() => group(data.komentarze, 'id_zadania'), [data.komentarze]);
+  const tasksByStatus = Object.fromEntries(COLUMNS.map(([id]) => [id, guildTasks.filter((x) => !x.zarchiwizowane && x.status === id).sort(byUrgency)]));
   const archived = guildTasks.filter((x) => x.zarchiwizowane).sort((a, b) => String(b.data_archiwizacji).localeCompare(String(a.data_archiwizacji)));
   const owned = (() => { try { return JSON.parse(me?.zakupione_nagrody || '[]') || []; } catch (e) { return []; } })();
-  const theme = buildTheme(globalTheme);
+  const theme = buildTheme(globalTheme, guild?.tlo_szablonu);
   const openTask = modal?.type === 'detail' ? taskById.get(modal.id) : null;
 
   const handleAuth = async (mode, f) => {
@@ -452,35 +667,38 @@ function App() {
     const fresh = await fetchData();
     if (!fresh) return;
     setUserId(res.id_uzytkownika);
+    setGuildId(fresh.czlonkowie_gildii.find((m) => m.id_uzytkownika === res.id_uzytkownika)?.id_gildii ?? null);
     setTab(fresh.czlonkowie_gildii.some((m) => m.id_uzytkownika === res.id_uzytkownika) ? 'kanban' : 'guild');
+    notify(login ? 'Zalogowano' : 'Konto utworzone', login ? '' : 'Stwórz gildię lub dołącz do istniejącej.');
   };
   const logout = async () => { await api('DELETE', 'sesje'); resetSession(); };
 
   const taskPayload = (f) => ({
     tytul: f.title.trim(), opis: f.basic.trim(), xp: Number(f.xp) || 0, gold: Number(f.gold) || 0,
-    assignments: f.assignments.filter((a) => a.id_czlonka),
+    termin: f.termin || null, priorytet: f.priorytet, assignments: f.assignments.filter((a) => a.id_czlonka),
   });
   const moveTask = (id, status) => {
     const task = taskById.get(id);
     if (!task || task.status === status) return;
-    if (task.status === 'ZAKONCZONE') return notify('Zadanie zamknięte', 'Zakończone zadanie można tylko zarchiwizować.');
+    if (task.status === 'ZAKONCZONE') return notify('Zadanie zamknięte', 'Zakończone zadanie można tylko zarchiwizować.', true);
     if (status !== 'ZAKONCZONE') return act('PATCH', `zadania/${id}/status`, { status });
-    if (!isGM) return notify('Brak uprawnień', 'Tylko Mistrz Gry zatwierdza misję.');
-    return act('POST', `zadania/${id}/zatwierdzenie`);
+    if (!isGM) return notify('Brak uprawnień', 'Tylko Mistrz Gry zatwierdza misję.', true);
+    return act('POST', `zadania/${id}/zatwierdzenie`, {}, (r) => ['Misja ukończona!', r.bonus ? `Premia +${ON_TIME_BONUS_PERCENT}% za terminowość.` : 'XP i złoto rozdane.']);
   };
   const deleteTask = async () => {
     const id = modal.task.id_zadania;
     setModal(null);
-    await act('DELETE', `zadania/${id}`);
+    await act('DELETE', `zadania/${id}`, {}, ['Usunięto zadanie', '']);
   };
   const refreshDescriptions = async () => {
     const res = await api('POST', `gildie/${guildId}/opisy`, {}, 'Opisy AI');
-    if (res?.success) setAiDesc(res.opisy || {});
+    if (res?.success) { setAiDesc(res.opisy || {}); notify('Opisy odświeżone', `Zapisano: ${res.zapisano}.`); }
   };
+  const resetLook = () => act('DELETE', `gildie/${guildId}/zakupy`, {}, ['Ustawienia domyślne', 'Zdjęto wszystkie nagrody']);
   const buyReward = (r) => {
     const has = owned.includes(r.id_nagrody);
-    if (!has && me.wirtualna_waluta < r.koszt) return notify('Brak złota', 'Nie masz wystarczającej ilości złota.');
-    return act('POST', `gildie/${guildId}/zakupy`, { id_nagrody: r.id_nagrody });
+    if (!has && me.wirtualna_waluta < r.koszt) return notify('Brak złota', 'Nie masz wystarczającej ilości złota.', true);
+    return act('POST', `gildie/${guildId}/zakupy`, { id_nagrody: r.id_nagrody }, [has ? 'Założono' : 'Kupiono i założono', r.nazwa]);
   };
 
   const handlers = {
@@ -491,50 +709,40 @@ function App() {
     onDelete: (task) => setModal({ type: 'delete', task }),
     onPickTheme: setGlobalTheme,
     onSubtask: (id_czlonka, id_zadania, status_zad) => act('PATCH', `zadania/${id_zadania}/przypisania/${id_czlonka}`, { status_zad }),
-    onArchive: (id_zadania) => act('POST', `zadania/${id_zadania}/archiwum`),
-    onArchiveAll: () => act('POST', `gildie/${guildId}/archiwum`),
+    onArchive: (id_zadania) => act('POST', `zadania/${id_zadania}/archiwum`, {}, ['Zarchiwizowano', '']),
+    onArchiveAll: () => act('POST', `gildie/${guildId}/archiwum`, {}, (r) => ['Zarchiwizowano', `Zadań: ${r.liczba}.`]),
   };
   const guildActions = {
-    create: (nazwa, opis) => act('POST', 'gildie', { nazwa, opis, klasa_postaci: chosenClass }, () => setTab('kanban')),
-    join: (id_gildii) => act('POST', `gildie/${id_gildii}/czlonkowie`, { klasa_postaci: chosenClass }, () => setTab('kanban')),
+    enter: setGuildId,
+    create: (nazwa, opis) => act('POST', 'gildie', { nazwa, opis, klasa_postaci: chosenClass }, ['Utworzono gildię', ''], (r) => setGuildId(r.id_gildii)),
+    join: (id_gildii) => act('POST', `gildie/${id_gildii}/czlonkowie`, { klasa_postaci: chosenClass }, ['Dołączono do gildii', ''], () => setGuildId(id_gildii)),
+    leave: (id_gildii) => {
+      const m = data.czlonkowie_gildii.find((x) => x.id_gildii === id_gildii && x.id_uzytkownika === userId);
+      return m && act('DELETE', `czlonkowie/${m.id_czlonka}`, {}, ['Opuszczono gildię', ''], () => setGuildId(null));
+    },
+    role: (id_czlonka, rola) => act('PATCH', `czlonkowie/${id_czlonka}`, { rola }),
+    remove: (id_czlonka) => act('DELETE', `czlonkowie/${id_czlonka}`),
   };
+
+  const unlockedKey = unlocked.join(',');
+  useEffect(() => {
+    if (!me) { prevUnlocked.current = null; return; }
+    const prev = prevUnlocked.current;
+    if (prev && prev.m === me.id_czlonka) unlocked.filter((id) => !prev.list.includes(id)).forEach((id) => notify('Nowe osiągnięcie!', ACHIEVEMENTS.find((a) => a.id === id)?.nazwa || id));
+    prevUnlocked.current = { m: me.id_czlonka, list: unlocked };
+  }, [unlockedKey, me?.id_czlonka]);
 
   useEffect(() => {
     if (userId) api('GET', 'opisy').then((res) => res?.success && setAiDesc(res.opisy || {}));
   }, [userId]);
 
-  if (!userId) return <AuthScreen t={theme} onSubmit={handleAuth} />;
+  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} /></>;
 
   return (
     <div className={`min-h-screen flex flex-col ${theme.page}`}>
-      <header className={theme.header}>
-        <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <button onClick={() => setTab('kanban')} className="flex items-center gap-2">
-            <Logo theme={theme.key} />
-            <span className="font-pixel font-bold text-xl">e-Gildia</span>
-          </button>
-          <nav className="flex gap-4 flex-1 text-sm">
-            {TABS.map(([id, label]) => (
-              <button key={id} onClick={() => setTab(id)} className={tab === id ? 'underline underline-offset-4 font-semibold' : 'opacity-80 hover:opacity-100'}>{label}</button>
-            ))}
-          </nav>
-          <div className="flex items-center gap-4 text-sm">
-            <span>👤 {user?.nazwa_uzytkownika}</span>
-            <button onClick={logout} className="underline">Wyloguj</button>
-          </div>
-        </div>
-        {me && (
-          <div className="bg-black/20 text-sm">
-            <div className="max-w-6xl mx-auto px-4 py-1 flex flex-wrap gap-x-6 gap-y-0.5">
-              {guild && <span>🛡️ {guild.nazwa}</span>}
-              <span>Klasa: <b>{getClass(me.klasa_postaci, theme.key)}</b></span>
-              <span>XP: <b>{me.punkty_xp}</b></span>
-              <span>Złoto: <b><Gold n={me.wirtualna_waluta} /></b></span>
-            </div>
-          </div>
-        )}
-      </header>
-      <main className="w-full max-w-6xl mx-auto px-4 py-6 flex-1">
+      <Toasts items={toasts} />
+      <Header t={theme} tab={tab} setTab={setTab} guild={guild} member={me} user={user} onLogout={logout} />
+      <main className={`w-full max-w-6xl mx-auto px-4 py-6 flex-1 ${theme.panel}`}>
         {!guildId && !['guild', 'profile'].includes(tab) && (
           <div className={`border rounded-sm p-6 text-center mb-4 ${theme.card}`}>
             <p className="mb-3">Nie należysz do żadnej gildii.</p>
@@ -542,10 +750,11 @@ function App() {
           </div>
         )}
         {tab === 'kanban' && guildId && <KanbanBoard t={theme} guild={guild} tasksByStatus={tasksByStatus} archived={archived} assignsByTask={assignsByTask}
-          membersById={membersById} me={me} isGM={isGM} handlers={handlers} />}
-        {tab === 'guild' && <GuildTab t={theme} themeKey={theme.key} guilds={data.gildie} currentGuild={guild} members={members} on={guildActions} />}
-        {tab === 'shop' && guildId && <ShopTab t={theme} member={me} userName={user?.nazwa_uzytkownika} isGM={isGM} owned={owned} opisy={aiDesc} onRefresh={refreshDescriptions} onBuy={buyReward} />}
-        {tab === 'profile' && user && <ProfileTab t={theme} user={user} member={me} guild={guild} />}
+          membersById={membersById} me={me} isGM={isGM} commentsByTask={commentsByTask} handlers={handlers} />}
+        {tab === 'guild' && <GuildTab t={theme} themeKey={theme.key} guilds={data.gildie} myGuildIds={myGuildIds} currentGuildId={guildId} currentGuild={guild} members={members} ranking={ranking} me={me} isGM={isGM} on={guildActions} />}
+        {tab === 'shop' && guildId && <ShopTab t={theme} member={me} guild={guild} userName={user?.nazwa_uzytkownika} isGM={isGM} owned={owned} unlocked={unlocked} opisy={aiDesc} onRefresh={refreshDescriptions} onBuy={buyReward} onReset={resetLook} />}
+        {tab === 'profile' && user && <ProfileTab t={theme} themeKey={theme.key} user={user} member={me} guild={guild} stats={myStats}
+          onClassSave={(a, b) => act('PATCH', 'profil', { klasa_fantasy: a, klasa_scifi: b }, ['Klasa zmieniona', ''], () => setChosenClass(`${a} | ${b}`))} />}
       </main>
 
       {modal?.type === 'task' && (
@@ -553,12 +762,12 @@ function App() {
           initialAssignments={modal.task ? (assignsByTask.get(modal.task.id_zadania) || []).map((a) => ({ ...a })) : []}
           onGenerate={(p) => api('POST', `gildie/${guildId}/fabula`, p, 'Generator fabuły')}
           onSubmit={(f) => modal.task
-            ? act('PATCH', `zadania/${modal.task.id_zadania}`, taskPayload(f), () => setModal(null))
-            : act('POST', `gildie/${guildId}/zadania`, { opis_ai: f.ai.trim(), theme: f.theme, ...taskPayload(f) }, () => { setGlobalTheme(f.theme); setModal(null); setTab('kanban'); })} />
+            ? act('PATCH', `zadania/${modal.task.id_zadania}`, taskPayload(f), ['Zapisano zmiany', ''], () => setModal(null))
+            : act('POST', `gildie/${guildId}/zadania`, { opis_ai: f.ai.trim(), theme: f.theme, ...taskPayload(f) }, ['Dodano zadanie', ''], () => { setGlobalTheme(f.theme); setModal(null); setTab('kanban'); })} />
       )}
       {modal?.type === 'delete' && (
         <Modal title="Usunąć zadanie?" onClose={() => setModal(null)} t={theme}>
-          <p className="text-sm">Zadanie „{modal.task.tytul}” zostanie usunięte. Nie da się tego cofnąć.</p>
+          <p className="text-sm">Zadanie „{modal.task.tytul}” zostanie usunięte razem z komentarzami. Nie da się tego cofnąć.</p>
           <div className="flex justify-end gap-2">
             <button onClick={() => setModal(null)} className={`${BTN} border`}>Anuluj</button>
             <button onClick={deleteTask} className={`${BTN} bg-red-600 text-white`}>Usuń</button>
@@ -566,7 +775,10 @@ function App() {
         </Modal>
       )}
       {openTask && (
-        <TaskDetail t={theme} task={openTask} assigns={assignsByTask.get(openTask.id_zadania) || []} membersById={membersById} onClose={() => setModal(null)} />
+        <TaskDetail t={theme} task={openTask} assigns={assignsByTask.get(openTask.id_zadania) || []} membersById={membersById} comments={commentsByTask.get(openTask.id_zadania) || []}
+          me={me} isGM={isGM} onClose={() => setModal(null)}
+          onAdd={async (id_zadania, tresc) => !!(await act('POST', `zadania/${id_zadania}/komentarze`, { tresc }, null, null, 'Komentarz'))?.success}
+          onDelete={(id_komentarza) => act('DELETE', `komentarze/${id_komentarza}`, {}, null, null, 'Komentarz')} />
       )}
     </div>
   );

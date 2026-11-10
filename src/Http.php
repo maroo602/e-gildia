@@ -45,6 +45,16 @@ final class Request
         return is_string($v) ? mb_substr(trim($v), 0, $maxLen) : '';
     }
 
+    public function date(string $key): ?string
+    {
+        $v = $this->body[$key] ?? null;
+        if (!is_string($v) || $v === '') {
+            return null;
+        }
+        $d = DateTime::createFromFormat('!Y-m-d', $v);
+        return ($d && $d->format('Y-m-d') === $v) ? $v : null;
+    }
+
     public function oneOf(string $key, array $allowed, string $default): string
     {
         $v = $this->body[$key] ?? '';
