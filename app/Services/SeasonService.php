@@ -27,16 +27,15 @@ final class SeasonService
         return Ranking::guilds($this->guilds->all(), $this->ranking->guildPoints($from, $to), $this->ranking->memberCounts());
     }
 
-    public function start(int $uid, string $name, int $days): int
+    public function start(int $uid, string $name, string $desc, int $days): int
     {
-        $isMaster = array_filter($this->guilds->membershipsOf($uid), static fn (array $m): bool => $m['rola'] === 'MISTRZ_GRY') !== [];
-        $isMaster || throw new ApiException('Sezon może rozpocząć tylko Mistrz Gry.', 403);
+        $this->guilds->isMaster($uid) || throw new ApiException('Sezon może rozpocząć tylko Mistrz Gry.', 403);
         $days >= SEASON_MIN_DAYS && $days <= SEASON_MAX_DAYS || throw new ApiException('Sezon trwa od ' . SEASON_MIN_DAYS . ' do ' . SEASON_MAX_DAYS . ' dni.');
-        return $this->db->transaction(function () use ($uid, $name, $days) {
+        return $this->db->transaction(function () use ($uid, $name, $desc, $days) {
             $this->seasons->active() === null || throw new ApiException('Sezon już trwa. Zakończ go, zanim zaczniesz nowy.', 409);
             $start = new DateTime('today');
             $end = (clone $start)->modify('+' . ($days - 1) . ' days');
-            return $this->seasons->create($name !== '' ? $name : 'Sezon ' . $start->format('m.Y'), $start->format('Y-m-d'), $end->format('Y-m-d'), $uid);
+            return $this->seasons->create($name !== '' ? $name : 'Sezon ' . $start->format('m.Y'), $desc, $start->format('Y-m-d'), $end->format('Y-m-d'), $uid);
         });
     }
 
@@ -100,10 +99,10 @@ final class SeasonService
             [$from, $to] = $this->range($active);
             $table = $this->standings($from, $to);
             $left = (int)$today->diff(new DateTime($active['data_koniec']))->format('%r%a');
-            $current = ['id_sezonu' => (int)$active['id_sezonu'], 'nazwa' => $active['nazwa'], 'data_start' => $active['data_start'], 'data_koniec' => $active['data_koniec'],
+            $current = ['id_sezonu' => (int)$active['id_sezonu'], 'nazwa' => $active['nazwa'], 'opis' => $active['opis'], 'data_start' => $active['data_start'], 'data_koniec' => $active['data_koniec'],
                         'dni_do_konca' => max(0, $left), 'moj' => (int)$active['utworzony_przez'] === $uid];
         }
-        $previous = $last === null ? null : ['id_sezonu' => (int)$last['id_sezonu'], 'nazwa' => $last['nazwa'], 'data_start' => $last['data_start'], 'data_koniec' => $last['data_koniec'],
+        $previous = $last === null ? null : ['id_sezonu' => (int)$last['id_sezonu'], 'nazwa' => $last['nazwa'], 'opis' => $last['opis'], 'data_start' => $last['data_start'], 'data_koniec' => $last['data_koniec'],
             'wyniki' => $this->seasons->results((int)$last['id_sezonu']),
             'mvp' => $last['mvp_nazwa'] === null ? null : ['nazwa' => $last['mvp_nazwa'], 'gildia' => $last['mvp_gildia'], 'xp' => (int)$last['mvp_xp']]];
         return [

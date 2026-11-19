@@ -47,6 +47,7 @@ Route::prefix('api')->middleware(RequireJson::class)->group(function () {
 
         Route::get('ranking', [SeasonController::class, 'overview']);
         Route::post('sezony', [SeasonController::class, 'start']);
+        Route::post('sezony/opis', [SeasonController::class, 'describe']);
         Route::post('sezony/{id}/zakonczenie', [SeasonController::class, 'finish']);
 
         Route::post('gildie/{id}/zakupy', [ShopController::class, 'buy']);

@@ -13,16 +13,7 @@ const AVATARS = { crown: '👑', sword: '⚔️', rocket: '🚀', cpu: '🤖', s
 const Avatar = ({ name }) => <span>{AVATARS[name] || '👤'}</span>;
 const Gold = ({ n }) => <span className="whitespace-nowrap">🪙 {n}</span>;
 
-const THEMES = {
-  DEFAULT: { dark: false, header: 'bg-slate-800 text-white', page: 'bg-stone-100 text-gray-900 font-sans', card: 'bg-white border-gray-300 text-gray-900', inset: 'bg-gray-100 border-gray-300 text-gray-900',
-    field: 'bg-white border-gray-400 text-gray-900', btn: 'bg-slate-700 hover:bg-slate-800 text-white', bar: 'bg-slate-600', muted: 'text-gray-600', line: 'border-gray-300' },
-  BUSINESS: { dark: false, header: 'bg-blue-900 text-white', page: 'bg-slate-50 text-slate-900 font-sans', card: 'bg-white border-slate-300 text-slate-900', inset: 'bg-slate-100 border-slate-300 text-slate-900',
-    field: 'bg-white border-slate-400 text-slate-900', btn: 'bg-blue-700 hover:bg-blue-800 text-white', bar: 'bg-blue-600', muted: 'text-slate-600', line: 'border-slate-300' },
-  FANTASY: { dark: false, header: 'bg-[#5d4037] text-[#fff8e1]', page: 'bg-[#f4ebd8] text-[#3e2723] font-serif', card: 'bg-[#fff8e1] border-[#bcaaa4] text-[#3e2723]', inset: 'bg-[#f3e5c0] border-[#d7ccc8] text-[#3e2723]',
-    field: 'bg-white border-[#8d6e63] text-[#3e2723]', btn: 'bg-[#5d4037] hover:bg-[#4e342e] text-white', bar: 'bg-[#5d4037]', muted: 'text-[#6d4c41]', line: 'border-[#d7ccc8]' },
-  SCIFI: { dark: true, header: 'bg-black text-cyan-300 border-b border-cyan-900', page: 'bg-gray-900 text-cyan-50 font-mono', card: 'bg-gray-800 border-cyan-900 text-cyan-50', inset: 'bg-gray-900 border-cyan-900 text-cyan-50',
-    field: 'bg-gray-900 border-cyan-800 text-cyan-50', btn: 'bg-cyan-600 hover:bg-cyan-500 text-gray-950 font-bold', bar: 'bg-cyan-400', muted: 'text-slate-300', line: 'border-cyan-900' },
-};
+const BASE_THEME = { dark: false, header: 'bg-slate-800 text-white', page: 'bg-stone-100 text-gray-900 font-sans', card: 'bg-white border-gray-300 text-gray-900', inset: 'bg-gray-100 border-gray-300 text-gray-900', field: 'bg-white border-gray-400 text-gray-900', btn: 'bg-slate-700 hover:bg-slate-800 text-white', bar: 'bg-slate-600', muted: 'text-gray-600', line: 'border-gray-300' };
 const BACKGROUNDS = {
   burgund: 'bg-gradient-to-br from-stone-800 via-rose-950 to-stone-900',
   las: 'bg-gradient-to-br from-stone-800 via-emerald-950 to-stone-900',
@@ -30,7 +21,7 @@ const BACKGROUNDS = {
   blok: 'bg-gradient-to-br from-zinc-950 via-neutral-900 to-black',
 };
 const buildTheme = (key, bg) => {
-  const base = THEMES[key] || THEMES.DEFAULT;
+  const base = BASE_THEME;
   return { ...base, key, page: bg ? `${BACKGROUNDS[bg]} text-gray-100 ${base.page.split(' ').pop()}` : base.page, panel: bg ? `${base.page} border-x border-t ${base.line} mt-4` : '' };
 };
 
@@ -67,8 +58,10 @@ const EMPTY = { ...Object.fromEntries(Object.keys(NUMERIC).map((k) => [k, []])),
 const BTN = 'rounded-sm px-3 py-1.5 text-sm disabled:opacity-50';
 const INPUT = 'w-full px-2 py-1.5 border rounded-sm text-sm';
 
+const LOGO_FILE = { DEFAULT: 'main', BUSINESS: 'business', FANTASY: 'fantasy', SCIFI: 'scifi' };
+const LOGO_TEXT = { DEFAULT: 'text-white', BUSINESS: 'text-sky-300', FANTASY: 'text-amber-300', SCIFI: 'text-cyan-300' };
 function Logo({ theme, big }) {
-  return <img src={`${ASSET_BASE}/logo-${theme === 'SCIFI' ? 'scifi' : 'fantasy'}.svg`} alt="e-Gildia" className={big ? 'w-20' : 'w-9'} />;
+  return <img src={`${ASSET_BASE}/logo-${LOGO_FILE[theme] || 'main'}.svg`} alt="e-Gildia" className={big ? 'w-20' : 'w-9'} />;
 }
 
 function Bar({ t, pct }) {
@@ -137,7 +130,7 @@ function AuthScreen({ t, onSubmit }) {
           )}
         </form>
         <aside className={`hidden md:flex flex-col items-center justify-center text-center gap-3 p-8 border-l ${t.inset}`}>
-          <Logo theme={t.key} big />
+          <Logo theme="DEFAULT" big />
           <h1 className="font-pixel font-bold text-3xl">e-Gildia</h1>
           <p className={`text-sm ${t.muted}`}>Praca inżynierska Marceli Budny</p>
           <p className={`text-xs ${t.muted}`}>Wersja {APP_VERSION}</p>
@@ -156,7 +149,7 @@ function Header({ t, tab, setTab, guild, member, user, onLogout }) {
       <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1">
         <button onClick={() => setTab('kanban')} className="flex items-center gap-2">
           <Logo theme={t.key} />
-          <span className="font-pixel font-bold text-xl">e-Gildia</span>
+          <span className={`font-pixel font-bold text-xl ${LOGO_TEXT[t.key] || LOGO_TEXT.DEFAULT}`}>e-Gildia</span>
         </button>
         <nav className="flex gap-4 text-sm">
           {TABS.map(([id, label]) => (
@@ -596,12 +589,22 @@ function ProfileTab({ t, themeKey, user, member, guild, stats, badges, onClassSa
   );
 }
 
-function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFinish }) {
+function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFinish, onGenerate }) {
   const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
   const [days, setDays] = useState(SEASON_DEFAULT_DAYS);
   const [sure, setSure] = useState(false);
+  const [rules, setRules] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
   if (!rank) return <p className={`text-sm ${t.muted}`}>Wczytuję ranking…</p>;
   const { sezon, gildie, poprzedni_sezon: prev, gracze_tydzien: week, gracze_ogolem: all, nagrody } = rank;
+  const generate = async () => {
+    setBusy(true);
+    const res = await onGenerate({ nazwa: name.trim() });
+    setBusy(false);
+    if (res?.success) { setDesc(res.text); setNote(res.source === 'llm' ? 'Opis wygenerowany przez AI.' : res.note); }
+  };
   const first = gildie[0];
   const mine = gildie.find((g) => myGuildIds.has(g.id_gildii));
   const players = (list) => (
@@ -622,7 +625,7 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
         {sezon ? (
           <div className="space-y-3 text-sm">
             <p><b>{sezon.nazwa}</b>: {sezon.dni_do_konca === 0 ? 'ostatni dzień sezonu' : `zostało ${sezon.dni_do_konca} dni`}.</p>
-            <p className={t.muted}>Wynik gildii to punkty XP zdobyte przez jej członków w sezonie, podzielone przez liczbę członków, więc liczy się skuteczność zespołu, a nie jego wielkość. Na koniec 1. miejsce dostaje po {nagrody.miejsca[1]} złota dla każdego członka, 2. miejsce {nagrody.miejsca[2]}, 3. miejsce {nagrody.miejsca[3]}, a najlepszy gracz (MVP) {nagrody.mvp} złota. Każdy z nich dostaje też odznakę w profilu.</p>
+            {sezon.opis && <p className={`italic ${t.muted}`}>{sezon.opis}</p>}
             {mine && first && mine.id_gildii !== first.id_gildii && <p>Twoja gildia jest na {mine.miejsce}. miejscu. Do lidera brakuje {(first.wynik - mine.wynik).toFixed(1)} pkt na członka.</p>}
             {mine && first && mine.id_gildii === first.id_gildii && <p>Twoja gildia prowadzi. Utrzymajcie przewagę do końca sezonu.</p>}
             {sezon.moj && (sure
@@ -630,12 +633,21 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
               : <button onClick={() => setSure(true)} className="underline">Zakończ sezon wcześniej</button>)}
           </div>
         ) : canStart ? (
-          <form className="flex flex-wrap items-end gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); onStart(name.trim(), Number(days)); setName(''); }}>
-            <label className="text-xs">Nazwa sezonu<input placeholder="np. Sezon jesienny" value={name} onChange={(e) => setName(e.target.value)} className={`${INPUT} ${t.field}`} /></label>
-            <label className="text-xs w-24">Dni<input type="number" min="7" max="90" value={days} onChange={(e) => setDays(e.target.value)} className={`${INPUT} ${t.field}`} /></label>
-            <button className={`${BTN} ${t.btn}`}>Rozpocznij sezon</button>
+          <form className="space-y-2 text-sm" onSubmit={(e) => { e.preventDefault(); onStart(name.trim(), desc.trim(), Number(days)); setName(''); setDesc(''); setNote(''); }}>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-xs">Nazwa sezonu<input placeholder="np. Sezon jesienny" value={name} onChange={(e) => setName(e.target.value)} className={`${INPUT} ${t.field}`} /></label>
+              <label className="text-xs w-24">Dni<input type="number" min="7" max="90" value={days} onChange={(e) => setDays(e.target.value)} className={`${INPUT} ${t.field}`} /></label>
+              <button type="button" onClick={generate} disabled={busy || !name.trim()} className={`${BTN} border ${t.field}`}>{busy ? 'Generuję…' : 'Generuj opis AI'}</button>
+              <button className={`${BTN} ${t.btn}`}>Rozpocznij sezon</button>
+            </div>
+            <textarea rows={2} maxLength={400} placeholder="Opis sezonu (opcjonalnie, możesz go wygenerować na podstawie nazwy)" value={desc} onChange={(e) => setDesc(e.target.value)} className={`${INPUT} ${t.field} italic`} />
+            {note && <p className={`text-xs ${t.muted}`}>{note}</p>}
           </form>
         ) : <p className={`text-sm ${t.muted}`}>Brak aktywnego sezonu. Rozpocząć go może Mistrz Gry.</p>}
+        <div className="text-sm">
+          <button type="button" aria-expanded={rules} onClick={() => setRules(!rules)} className="underline">{rules ? 'Ukryj zasady punktacji' : 'Pokaż zasady punktacji'}</button>
+          {rules && <p className={`mt-2 ${t.muted}`}>Wynik gildii to punkty XP zdobyte przez jej członków w sezonie, podzielone przez liczbę członków, więc liczy się skuteczność zespołu, a nie jego wielkość. Na koniec 1. miejsce dostaje po {nagrody.miejsca[1]} złota dla każdego członka, 2. miejsce {nagrody.miejsca[2]}, 3. miejsce {nagrody.miejsca[3]}, a najlepszy gracz (MVP) {nagrody.mvp} złota. Każdy z nich dostaje też odznakę w profilu.</p>}
+        </div>
       </Section>
 
       {sezon && (
@@ -663,6 +675,7 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
           <ol className="text-sm">
             {prev.wyniki.map((g) => <li key={g.id_gildii} className={`py-1 border-b ${t.line}`}>{medal(g.miejsce)} <Avatar name={g.avatar_gildii} /> {g.nazwa} <span className={`text-xs ${t.muted}`}>· {Number(g.wynik).toFixed(1)} pkt/os., {g.punkty} XP</span></li>)}
           </ol>
+          {prev.opis && <p className={`text-sm italic ${t.muted}`}>{prev.opis}</p>}
           {prev.mvp && <p className="text-sm">⭐ MVP sezonu: <b>{prev.mvp.nazwa}</b> ({prev.mvp.gildia}), {prev.mvp.xp} XP.</p>}
         </Section>
       )}
@@ -855,7 +868,8 @@ function App() {
           membersById={membersById} me={me} isGM={isGM} commentsByTask={commentsByTask} handlers={handlers} />}
         {tab === 'guild' && <GuildTab t={theme} themeKey={theme.key} guilds={data.gildie} myGuildIds={myGuildIds} currentGuildId={guildId} currentGuild={guild} members={members} ranking={ranking} rivalGap={rivalGap} me={me} isGM={isGM} on={guildActions} />}
         {tab === 'ranking' && <RankingTab t={theme} rank={rank} myGuildIds={myGuildIds} myMemberIds={myMemberIds} canStart={canStartSeason}
-          onStart={(nazwa, dni) => act('POST', 'sezony', { nazwa, dni }, ['Sezon rozpoczęty', 'Powodzenia!'], fetchRanking)}
+          onStart={(nazwa, opis, dni) => act('POST', 'sezony', { nazwa, opis, dni }, ['Sezon rozpoczęty', 'Powodzenia!'], fetchRanking)}
+          onGenerate={(p) => api('POST', 'sezony/opis', p, 'Generator opisu')}
           onFinish={(id) => act('POST', `sezony/${id}/zakonczenie`, {}, ['Sezon zakończony', 'Nagrody zostały przyznane.'], fetchRanking)} />}
         {tab === 'shop' && guildId && <ShopTab t={theme} member={me} guild={guild} userName={user?.nazwa_uzytkownika} isGM={isGM} owned={owned} unlocked={unlocked} opisy={aiDesc} onRefresh={refreshDescriptions} onBuy={buyReward} onReset={resetLook} />}
         {tab === 'profile' && user && <ProfileTab t={theme} themeKey={theme.key} user={user} member={me} guild={guild} stats={myStats} badges={rank?.odznaki || []}

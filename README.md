@@ -1,6 +1,6 @@
 # e-Gildia (Laravel)
 
-Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.0.0: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
+Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.1.0: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
 
 ## Uruchomienie
 Potrzebne: PHP 8.2 lub nowszy (w XAMPP sprawdź `php -v`), Composer i MySQL.
@@ -50,15 +50,22 @@ Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie
 | POST | `zadania/{id}/komentarze` | nowy komentarz |
 | DELETE | `komentarze/{id}` | usunięcie komentarza |
 | GET | `ranking` | zakładka Ranking: sezon, ranking gildii, gracze tygodnia i wszech czasów, odznaki |
-| POST | `sezony` | start sezonu (Mistrz Gry) |
+| POST | `sezony` | start sezonu (Mistrz Gry), z opcjonalnym opisem |
+| POST | `sezony/opis` | opis sezonu napisany przez AI na podstawie nazwy (Mistrz Gry) |
 | POST | `sezony/{id}/zakonczenie` | zakończenie sezonu (założyciel), nagrody i odznaki |
 | POST | `gildie/{id}/zakupy` | zakup / założenie nagrody |
 | DELETE | `gildie/{id}/zakupy` | zdjęcie wszystkich nagród (ustawienia domyślne) |
 | POST | `gildie/{id}/fabula`, `gildie/{id}/opisy` | opis zadania od AI, odświeżenie opisów sklepu |
 
+## Zmiany w wersji 2.1.0
+- **Wygląd:** motyw zadania (Standardowy, Biznesowy, Fantasy, Sci-Fi) nie zmienia już szablonu całej strony. Zmienia się tylko kolor logo e-Gildii (kolor nazwy w nagłówku też). Strona tytułowa i motyw Standardowy mają logo główne.
+- **Ranking:** zasady punktacji i nagród są pod przyciskiem „Pokaż zasady punktacji” i rozwijają się dopiero po kliknięciu.
+- **Opis sezonu:** Mistrz Gry może wpisać opis sezonu albo wygenerować go przyciskiem „Generuj opis AI” na podstawie nazwy (tak jak opisy zadań i sklepu; bez klucza API lub przy błędzie użyty zostaje szablon). Opis widać przy aktywnym i poprzednim sezonie.
+- **Baza:** nowa kolumna `sezony.opis`.
+
 ## Zmiany w wersji 2.0.0
-- **Style zadań:** do wyboru Standardowy, Biznesowy, Fantasy i Sci-Fi. Styl Biznesowy zamienia opis zadania na rzeczowe zlecenie (kontekst, cel, oczekiwany rezultat) i ma własny wygląd oraz nazwy stanowisk (np. „Programista backend”).
+- **Style zadań:** do wyboru Standardowy, Biznesowy, Fantasy i Sci-Fi. Styl Biznesowy zamienia opis zadania na rzeczowe zlecenie (kontekst, cel, oczekiwany rezultat) i ma własne nazwy stanowisk (np. „Programista backend”).
 - **Grywalizacja:** nowa zakładka *Ranking*. Sezony konkursu między gildiami (Mistrz Gry startuje sezon na 7-90 dni), ranking gildii (punkty XP na członka), ranking graczy tygodnia i wszech czasów, nagrody na koniec sezonu (złoto dla podium i MVP) oraz odznaki sezonowe w profilu. W gildii ranking pokazuje medale i ile XP brakuje do wyższego miejsca.
 - **Framework:** backend przeniesiony na Laravel 12 (trasy, middleware, kontener zależności, sesja, warstwa bazy, obsługa błędów).
-- **Wersja** aplikacji (2.0.0) widoczna na stronie tytułowej (ekran logowania).
+- **Wersja** aplikacji (2.1.0) widoczna na stronie tytułowej (ekran logowania).
 - **Baza:** nowe tabele `historia_xp`, `sezony`, `wyniki_sezonu`, `odznaki`.

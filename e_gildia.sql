@@ -184,6 +184,7 @@ CREATE TABLE `historia_xp` (
 CREATE TABLE `sezony` (
   `id_sezonu` int(11) NOT NULL AUTO_INCREMENT,
   `nazwa` varchar(100) NOT NULL,
+  `opis` varchar(400) NOT NULL DEFAULT '',
   `data_start` date NOT NULL,
   `data_koniec` date NOT NULL,
   `status` enum('AKTYWNY','ZAKONCZONY') NOT NULL DEFAULT 'AKTYWNY',

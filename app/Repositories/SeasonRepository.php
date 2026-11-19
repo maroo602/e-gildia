@@ -27,9 +27,9 @@ final class SeasonRepository
         return $this->db->one('SELECT * FROM sezony WHERE id_sezonu = ?', 'i', [$id]);
     }
 
-    public function create(string $name, string $start, string $end, int $uid): int
+    public function create(string $name, string $desc, string $start, string $end, int $uid): int
     {
-        return $this->db->insert('INSERT INTO sezony (nazwa, data_start, data_koniec, utworzony_przez) VALUES (?, ?, ?, ?)', 'sssi', [$name, $start, $end, $uid]);
+        return $this->db->insert('INSERT INTO sezony (nazwa, opis, data_start, data_koniec, utworzony_przez) VALUES (?, ?, ?, ?, ?)', 'ssssi', [$name, $desc, $start, $end, $uid]);
     }
 
     public function markFinished(int $id): bool
