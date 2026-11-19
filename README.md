@@ -1,20 +1,37 @@
-# e-Gildia
+# e-Gildia (Laravel)
 
-Aplikacja do zarządzania zadaniami zespołu z elementami RPG.
+Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.0.0: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
 
-## Instrukcja uruchomienia
-1. XAMPP: uruchom Apache i MySQL, skopiuj folder do `htdocs/`.
-2. phpMyAdmin: zaimportuj `e_gildia.sql` (baza `e_gildia`). 
-3. Otwórz `http://localhost/<folder>/e-gildia.php`.
+## Uruchomienie
+Potrzebne: PHP 8.2 lub nowszy (w XAMPP sprawdź `php -v`), Composer i MySQL.
+1. XAMPP: uruchom MySQL. W phpMyAdmin zaimportuj `e_gildia.sql` (baza `e_gildia`).
+2. W folderze projektu: `composer install`.
+3. Skopiuj `.env.example` jako `.env` i wygeneruj klucz: `php artisan key:generate`.
+4. Uruchom serwer: `php artisan serve` i otwórz `http://127.0.0.1:8000`.
+   (Z XAMPP-em: `C:\xampp\php\php.exe artisan serve`. Przez Apache ustaw katalog główny na `public/`.)
+5. Opcjonalnie AI: wpisz klucz w `.env` jako `LLM_KEY=`. Bez klucza używane są szablony. Klucza nie wklejaj do kodu ani na czat.
+
+Konta testowe są na ekranie logowania.
 
 ## Architektura
-- `e-gildia.php` – strona (React), `api.php` – API REST (JSON), MySQL.
-- `src/Http.php` – żądanie, sesja, router tras. `src/Kontrolery.php` – kontrolery.
-- `src/Uslugi.php` – logika. `src/Repozytoria.php` – dostęp do bazy.
-- `src/Style.php` – style opisów AI. `src/Nagrody.php` – katalog nagród.
-- `api.php` składa obiekty ręcznie.
+| Warstwa | Gdzie | Co robi |
+|---|---|---|
+| Trasy | `routes/web.php` | strona (`/`) i API REST pod `api/...` (24 trasy + sezony i ranking) |
+| Middleware | `app/Http/Middleware` | `EnsureLoggedIn` (401, kod AUTH), `RequireJson` (415) |
+| Żądanie | `app/Http/ApiRequest.php` | JSON z ciała i walidatory pól (`int`, `text`, `day`, `oneOf`, `items`) |
+| Kontrolery | `app/Http/Controllers` | cienka warstwa: żądanie, usługa, odpowiedź JSON |
+| Usługi | `app/Services` | logika biznesowa (zadania, gildie, sklep, sezony, AI) |
+| Repozytoria | `app/Repositories` | zapytania SQL (wzorzec Repository) |
+| Strategia | `app/Styles` | style opisów zadań: Standardowy, Biznesowy, Fantasy, Sci-Fi |
+| Fabryka | `app/Rewards` | katalog nagród sklepu |
+| Pomocnicze | `app/Support` | `Database` (nakładka na DB Laravela), `UserSession`, `Config`, stałe gry |
+| Błędy | `bootstrap/app.php` | błędy API zawsze jako JSON `{success:false, error}` |
+| Widok | `resources/views/app.blade.php` | szkielet strony (Tailwind, React, Babel z CDN) |
+| Frontend | `public/materialy/app.jsx` | cała aplikacja React |
 
-## Trasy API
+Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie z bazą oraz ręczne składanie obiektów (teraz robi to kontener zależności, więc usługi dostają repozytoria przez konstruktor). Zapytania do bazy zostały w SQL (bez Eloquenta), a baza powstaje z pliku `e_gildia.sql`.
+
+## Trasy API (adres: `api/<zasób>`)
 | Metoda | Zasób | Opis |
 |---|---|---|
 | POST / DELETE | `sesje` | logowanie / wylogowanie |
@@ -27,11 +44,21 @@ Aplikacja do zarządzania zadaniami zespołu z elementami RPG.
 | POST | `gildie/{id}/zadania` | nowe zadanie |
 | PATCH / DELETE | `zadania/{id}` | edycja / usunięcie zadania |
 | PATCH | `zadania/{id}/status` | zmiana statusu |
-| PATCH | `zadania/{id}/przypisania/{id}` | status czynności członka |
-| POST | `zadania/{id}/zatwierdzenie` | zatwierdzenie misji |
+| PATCH | `zadania/{id}/przypisania/{member}` | status obowiązku członka |
+| POST | `zadania/{id}/zatwierdzenie` | zatwierdzenie misji (XP i złoto) |
 | POST | `zadania/{id}/archiwum`, `gildie/{id}/archiwum` | archiwizacja |
 | POST | `zadania/{id}/komentarze` | nowy komentarz |
 | DELETE | `komentarze/{id}` | usunięcie komentarza |
+| GET | `ranking` | zakładka Ranking: sezon, ranking gildii, gracze tygodnia i wszech czasów, odznaki |
+| POST | `sezony` | start sezonu (Mistrz Gry) |
+| POST | `sezony/{id}/zakonczenie` | zakończenie sezonu (założyciel), nagrody i odznaki |
 | POST | `gildie/{id}/zakupy` | zakup / założenie nagrody |
-| DELETE | `gildie/{id}/zakupy` | ustawienia domyślne wyglądu profilu |
+| DELETE | `gildie/{id}/zakupy` | zdjęcie wszystkich nagród (ustawienia domyślne) |
 | POST | `gildie/{id}/fabula`, `gildie/{id}/opisy` | opis zadania od AI, odświeżenie opisów sklepu |
+
+## Zmiany w wersji 2.0.0
+- **Style zadań:** do wyboru Standardowy, Biznesowy, Fantasy i Sci-Fi. Styl Biznesowy zamienia opis zadania na rzeczowe zlecenie (kontekst, cel, oczekiwany rezultat) i ma własny wygląd oraz nazwy stanowisk (np. „Programista backend”).
+- **Grywalizacja:** nowa zakładka *Ranking*. Sezony konkursu między gildiami (Mistrz Gry startuje sezon na 7-90 dni), ranking gildii (punkty XP na członka), ranking graczy tygodnia i wszech czasów, nagrody na koniec sezonu (złoto dla podium i MVP) oraz odznaki sezonowe w profilu. W gildii ranking pokazuje medale i ile XP brakuje do wyższego miejsca.
+- **Framework:** backend przeniesiony na Laravel 12 (trasy, middleware, kontener zależności, sesja, warstwa bazy, obsługa błędów).
+- **Wersja** aplikacji (2.0.0) widoczna na stronie tytułowej (ekran logowania).
+- **Baza:** nowe tabele `historia_xp`, `sezony`, `wyniki_sezonu`, `odznaki`.

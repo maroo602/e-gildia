@@ -164,6 +164,62 @@ CREATE TABLE `opisy_generowane` (
   PRIMARY KEY (`rodzaj`,`klucz`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `historia_xp` (
+  `id_wpisu` int(11) NOT NULL AUTO_INCREMENT,
+  `id_czlonka` int(11) DEFAULT NULL,
+  `id_gildii` int(11) NOT NULL,
+  `id_zadania` int(11) DEFAULT NULL,
+  `xp` int(11) NOT NULL,
+  `waluta` int(11) NOT NULL DEFAULT 0,
+  `data` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_wpisu`),
+  KEY `idx_historia_data` (`data`),
+  KEY `idx_historia_czlonek` (`id_czlonka`),
+  KEY `idx_historia_gildia` (`id_gildii`),
+  CONSTRAINT `historia_xp_ibfk_1` FOREIGN KEY (`id_czlonka`) REFERENCES `czlonkowie_gildii` (`id_czlonka`) ON DELETE SET NULL,
+  CONSTRAINT `historia_xp_ibfk_2` FOREIGN KEY (`id_gildii`) REFERENCES `gildie` (`id_gildii`),
+  CONSTRAINT `historia_xp_ibfk_3` FOREIGN KEY (`id_zadania`) REFERENCES `zadania` (`id_zadania`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `sezony` (
+  `id_sezonu` int(11) NOT NULL AUTO_INCREMENT,
+  `nazwa` varchar(100) NOT NULL,
+  `data_start` date NOT NULL,
+  `data_koniec` date NOT NULL,
+  `status` enum('AKTYWNY','ZAKONCZONY') NOT NULL DEFAULT 'AKTYWNY',
+  `utworzony_przez` int(11) NOT NULL,
+  `mvp_nazwa` varchar(50) DEFAULT NULL,
+  `mvp_gildia` varchar(100) DEFAULT NULL,
+  `mvp_xp` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id_sezonu`),
+  CONSTRAINT `sezony_ibfk_1` FOREIGN KEY (`utworzony_przez`) REFERENCES `uzytkownicy` (`id_uzytkownika`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `wyniki_sezonu` (
+  `id_sezonu` int(11) NOT NULL,
+  `id_gildii` int(11) NOT NULL,
+  `miejsce` int(11) NOT NULL,
+  `punkty` int(11) NOT NULL,
+  `czlonkowie` int(11) NOT NULL,
+  `wynik` decimal(10,1) NOT NULL,
+  PRIMARY KEY (`id_sezonu`,`id_gildii`),
+  CONSTRAINT `wyniki_sezonu_ibfk_1` FOREIGN KEY (`id_sezonu`) REFERENCES `sezony` (`id_sezonu`) ON DELETE CASCADE,
+  CONSTRAINT `wyniki_sezonu_ibfk_2` FOREIGN KEY (`id_gildii`) REFERENCES `gildie` (`id_gildii`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `odznaki` (
+  `id_odznaki` int(11) NOT NULL AUTO_INCREMENT,
+  `id_czlonka` int(11) NOT NULL,
+  `id_sezonu` int(11) NOT NULL,
+  `typ` enum('MISTRZ','PODIUM','MVP') NOT NULL,
+  `nazwa` varchar(150) NOT NULL,
+  `data_przyznania` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_odznaki`),
+  KEY `idx_odznaki_czlonek` (`id_czlonka`),
+  CONSTRAINT `odznaki_ibfk_1` FOREIGN KEY (`id_czlonka`) REFERENCES `czlonkowie_gildii` (`id_czlonka`) ON DELETE CASCADE,
+  CONSTRAINT `odznaki_ibfk_2` FOREIGN KEY (`id_sezonu`) REFERENCES `sezony` (`id_sezonu`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 COMMIT;
 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT;
 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
