@@ -68,6 +68,18 @@ final class TaskRepository
         $this->db->run("UPDATE zadania SET status = ?, data_oddania = IF(? = 'DO_WERYFIKACJI', COALESCE(data_oddania, NOW()), NULL) WHERE id_zadania = ?", 'ssi', [$status, $status, $taskId]);
     }
 
+    public function assignedMembers(int $taskId): array
+    {
+        return $this->db->rows('SELECT p.id_czlonka, c.id_uzytkownika FROM przypisanie_zadan p JOIN czlonkowie_gildii c ON c.id_czlonka = p.id_czlonka WHERE p.id_zadania = ?', 'i', [$taskId]);
+    }
+
+    public function dueFor(int $uid, string $fromDate, string $toDate): array
+    {
+        return $this->db->rows("SELECT DISTINCT z.id_zadania, z.tytul, z.termin FROM zadania z
+                                JOIN przypisanie_zadan p ON p.id_zadania = z.id_zadania JOIN czlonkowie_gildii c ON c.id_czlonka = p.id_czlonka
+                                WHERE c.id_uzytkownika = ? AND z.status <> 'ZAKONCZONE' AND z.zarchiwizowane = 0 AND z.termin IS NOT NULL AND z.termin >= ? AND z.termin <= ?", 'iss', [$uid, $fromDate, $toDate]);
+    }
+
     public function deliveredOnTime(int $taskId): bool
     {
         $row = $this->db->one("SELECT (termin IS NOT NULL AND COALESCE(data_oddania, NOW()) <= CONCAT(termin, ' 23:59:59')) AS w_terminie FROM zadania WHERE id_zadania = ?", 'i', [$taskId]);

@@ -14,7 +14,7 @@ final class GuildRepository
 
     public function all(): array
     {
-        return $this->db->rows('SELECT * FROM gildie');
+        return $this->db->rows('SELECT id_gildii, nazwa, opis, avatar_gildii, tlo_szablonu, data_utworzenia FROM gildie');
     }
 
     public function exists(int $id): bool
@@ -22,9 +22,26 @@ final class GuildRepository
         return $this->db->one('SELECT 1 AS x FROM gildie WHERE id_gildii = ?', 'i', [$id]) !== null;
     }
 
-    public function create(string $name, string $desc): int
+    public function ofUser(int $uid): array
     {
-        return $this->db->insert('INSERT INTO gildie (nazwa, opis) VALUES (?, ?)', 'ss', [$name, $desc]);
+        return $this->db->rows("SELECT g.id_gildii, g.nazwa, g.opis, g.avatar_gildii, g.tlo_szablonu, g.data_utworzenia,
+                                       CASE WHEN c.rola = 'MISTRZ_GRY' THEN g.kod_zaproszenia END AS kod_zaproszenia
+                                FROM gildie g JOIN czlonkowie_gildii c ON c.id_gildii = g.id_gildii WHERE c.id_uzytkownika = ?", 'i', [$uid]);
+    }
+
+    public function create(string $name, string $desc, string $code): int
+    {
+        return $this->db->insert('INSERT INTO gildie (nazwa, opis, kod_zaproszenia) VALUES (?, ?, ?)', 'sss', [$name, $desc, $code]);
+    }
+
+    public function findByCode(string $code): ?array
+    {
+        return $this->db->one('SELECT id_gildii, nazwa FROM gildie WHERE kod_zaproszenia = ?', 's', [$code]);
+    }
+
+    public function setCode(int $guildId, string $code): void
+    {
+        $this->db->run('UPDATE gildie SET kod_zaproszenia = ? WHERE id_gildii = ?', 'si', [$code, $guildId]);
     }
 
     public function setColumn(string $column, string $value, int $guildId): void
@@ -65,6 +82,19 @@ final class GuildRepository
     public function memberIds(int $guildId): array
     {
         return array_column($this->db->rows('SELECT id_czlonka FROM czlonkowie_gildii WHERE id_gildii = ?', 'i', [$guildId]), 'id_czlonka');
+    }
+
+    public function memberUsers(int $guildId): array
+    {
+        return $this->db->rows('SELECT id_czlonka, id_uzytkownika FROM czlonkowie_gildii WHERE id_gildii = ?', 'i', [$guildId]);
+    }
+
+    public function userIdsOf(array $memberIds): array
+    {
+        if (!$memberIds) {
+            return [];
+        }
+        return array_map('intval', array_column($this->db->rows('SELECT DISTINCT id_uzytkownika FROM czlonkowie_gildii WHERE id_czlonka IN (' . implode(',', array_map('intval', $memberIds)) . ')'), 'id_uzytkownika'));
     }
 
     public function addMember(int $uid, int $guildId, string $role, string $class, int $gold): void

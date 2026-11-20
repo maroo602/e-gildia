@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DataController;
 use App\Http\Controllers\GuildController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SeasonController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\TaskController;
@@ -23,14 +25,20 @@ Route::prefix('api')->middleware(RequireJson::class)->group(function () {
     Route::post('sesje', [AuthController::class, 'login']);
     Route::delete('sesje', [AuthController::class, 'logout']);
     Route::post('uzytkownicy', [AuthController::class, 'register']);
+    Route::post('haslo/reset', [AccountController::class, 'requestReset']);
+    Route::post('haslo/ustaw', [AccountController::class, 'resetPassword']);
 
     Route::middleware(EnsureLoggedIn::class)->group(function () {
         Route::patch('profil', [AuthController::class, 'updateClass']);
+        Route::patch('konto', [AccountController::class, 'updateProfile']);
+        Route::patch('konto/haslo', [AccountController::class, 'changePassword']);
+        Route::post('powiadomienia/przeczytane', [NotificationController::class, 'markRead']);
         Route::get('dane', [DataController::class, 'index']);
         Route::get('opisy', [DataController::class, 'descriptions']);
 
         Route::post('gildie', [GuildController::class, 'create']);
-        Route::post('gildie/{id}/czlonkowie', [GuildController::class, 'join']);
+        Route::post('gildie/dolacz', [GuildController::class, 'join']);
+        Route::post('gildie/{id}/kod', [GuildController::class, 'newCode']);
         Route::patch('czlonkowie/{id}', [GuildController::class, 'changeRole']);
         Route::delete('czlonkowie/{id}', [GuildController::class, 'removeMember']);
 

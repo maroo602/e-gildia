@@ -26,6 +26,9 @@
         window.ON_TIME_BONUS_PERCENT = {{ (int) ON_TIME_BONUS_PERCENT }};
         window.APP_VERSION = @json(APP_VERSION);
         window.SEASON_DEFAULT_DAYS = {{ (int) SEASON_DEFAULT_DAYS }};
+        window.PASSWORD_MIN_LENGTH = {{ (int) PASSWORD_MIN_LENGTH }};
+        window.REFRESH_SECONDS = {{ (int) REFRESH_SECONDS }};
+        window.MAIL_LOG_HINT = 'storage/app/poczta.log.php';
     </script>
     <script type="text/babel" src="{{ asset('materialy/app.jsx') }}?v={{ @filemtime(public_path('materialy/app.jsx')) ?: 0 }}"></script>
 </body>

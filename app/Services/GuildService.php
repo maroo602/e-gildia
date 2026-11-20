@@ -11,28 +11,52 @@ use Illuminate\Database\QueryException;
 
 final class GuildService
 {
-    public function __construct(private GuildRepository $guilds, private Database $db, private Access $access)
+    public function __construct(private GuildRepository $guilds, private Database $db, private Access $access, private AttemptLimiter $limiter)
     {
+    }
+
+    private function freeCode(): string
+    {
+        do {
+            $code = Codes::random(8, 4);
+        } while ($this->guilds->findByCode($code) !== null);
+        return $code;
     }
 
     public function create(int $uid, string $name, string $desc, string $class): int
     {
         $name !== '' || throw new ApiException('Podaj nazwę gildii.');
         return $this->db->transaction(function () use ($uid, $name, $desc, $class) {
-            $id = $this->guilds->create($name, $desc);
+            $id = $this->guilds->create($name, $desc, $this->freeCode());
             $this->guilds->addMember($uid, $id, 'MISTRZ_GRY', $class, 100);
             return $id;
         });
     }
 
-    public function join(int $uid, int $guildId, string $class): void
+    public function joinByCode(int $uid, string $code, string $class): int
     {
-        $this->guilds->exists($guildId) || throw new ApiException('Nie znaleziono gildii.', 404);
+        $this->limiter->guard('kod', '', CODE_MAX_FAILS_IP, CODE_MAX_FAILS_IP);
+        $guild = $this->guilds->findByCode(Codes::normalize($code, 4));
+        if ($guild === null) {
+            $this->limiter->record('kod', '');
+            throw new ApiException('Nieprawidłowy kod zaproszenia.', 404);
+        }
+        $guildId = (int)$guild['id_gildii'];
         $this->guilds->member($uid, $guildId) === null || throw new ApiException('Już należysz do tej gildii.', 409);
         $this->db->transaction(function () use ($uid, $guildId, $class) {
             $role = $this->guilds->countMembers($guildId) === 0 ? 'MISTRZ_GRY' : 'GRACZ';
             $this->guilds->addMember($uid, $guildId, $role, $class, 50);
         });
+        $this->limiter->clear('kod', '');
+        return $guildId;
+    }
+
+    public function newCode(int $uid, int $guildId): string
+    {
+        $this->access->master($uid, $guildId);
+        $code = $this->freeCode();
+        $this->guilds->setCode($guildId, $code);
+        return $code;
     }
 
     public function changeRole(int $uid, int $memberId, string $role): void

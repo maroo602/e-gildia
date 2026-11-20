@@ -27,6 +27,21 @@ final class UserRepository
         $this->db->run('UPDATE uzytkownicy SET haslo_hash = ? WHERE id_uzytkownika = ?', 'si', [$hash, $id]);
     }
 
+    public function find(int $id): ?array
+    {
+        return $this->db->one('SELECT id_uzytkownika, nazwa_uzytkownika, email, haslo_hash FROM uzytkownicy WHERE id_uzytkownika = ?', 'i', [$id]);
+    }
+
+    public function findByEmail(string $email): ?array
+    {
+        return $this->db->one('SELECT id_uzytkownika, nazwa_uzytkownika, email FROM uzytkownicy WHERE LOWER(email) = LOWER(?)', 's', [$email]);
+    }
+
+    public function updateProfile(int $id, string $name, string $email): void
+    {
+        $this->db->run('UPDATE uzytkownicy SET nazwa_uzytkownika = ?, email = ? WHERE id_uzytkownika = ?', 'ssi', [$name, $email, $id]);
+    }
+
     public function visibleTo(int $uid, string $guildIdList): array
     {
         return $this->db->rows(

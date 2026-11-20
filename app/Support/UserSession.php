@@ -14,6 +14,11 @@ final class UserSession
         return $id === null ? null : (int)$id;
     }
 
+    public function ip(): string
+    {
+        return substr((string)request()->ip(), 0, 45);
+    }
+
     public function login(int $uid): void
     {
         session()->regenerate();

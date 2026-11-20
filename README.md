@@ -1,6 +1,6 @@
 # e-Gildia (Laravel)
 
-Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.1.0: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
+Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.2.0: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
 
 ## Uruchomienie
 Potrzebne: PHP 8.2 lub nowszy (w XAMPP sprawdź `php -v`), Composer i MySQL.
@@ -9,18 +9,19 @@ Potrzebne: PHP 8.2 lub nowszy (w XAMPP sprawdź `php -v`), Composer i MySQL.
 3. Skopiuj `.env.example` jako `.env` i wygeneruj klucz: `php artisan key:generate`.
 4. Uruchom serwer: `php artisan serve` i otwórz `http://127.0.0.1:8000`.
    (Z XAMPP-em: `C:\xampp\php\php.exe artisan serve`. Przez Apache ustaw katalog główny na `public/`.)
-5. Opcjonalnie AI: wpisz klucz w `.env` jako `LLM_KEY=`. Bez klucza używane są szablony. Klucza nie wklejaj do kodu ani na czat.
+5. Reset hasła: domyślnie (`MAIL_MODE=log` w `.env`) wiadomość z kodem zapisuje się do `storage/app/poczta.log.php` (otwórz plik w edytorze). Na serwerze z pocztą ustaw `MAIL_MODE=mail` i `MAIL_FROM=adres@twoja-domena.pl`.
+6. Opcjonalnie AI: wpisz klucz w `.env` jako `LLM_KEY=`. Bez klucza używane są szablony. Klucza nie wklejaj do kodu ani na czat.
 
 Konta testowe są na ekranie logowania.
 
 ## Architektura
 | Warstwa | Gdzie | Co robi |
 |---|---|---|
-| Trasy | `routes/web.php` | strona (`/`) i API REST pod `api/...` (24 trasy + sezony i ranking) |
+| Trasy | `routes/web.php` | strona (`/`) i API REST pod `api/...` (34 trasy API) |
 | Middleware | `app/Http/Middleware` | `EnsureLoggedIn` (401, kod AUTH), `RequireJson` (415) |
 | Żądanie | `app/Http/ApiRequest.php` | JSON z ciała i walidatory pól (`int`, `text`, `day`, `oneOf`, `items`) |
 | Kontrolery | `app/Http/Controllers` | cienka warstwa: żądanie, usługa, odpowiedź JSON |
-| Usługi | `app/Services` | logika biznesowa (zadania, gildie, sklep, sezony, AI) |
+| Usługi | `app/Services` | logika biznesowa (zadania, gildie, konta, powiadomienia, limit prób, sklep, sezony, AI) |
 | Repozytoria | `app/Repositories` | zapytania SQL (wzorzec Repository) |
 | Strategia | `app/Styles` | style opisów zadań: Standardowy, Biznesowy, Fantasy, Sci-Fi |
 | Fabryka | `app/Rewards` | katalog nagród sklepu |
@@ -37,9 +38,15 @@ Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie
 | POST / DELETE | `sesje` | logowanie / wylogowanie |
 | POST | `uzytkownicy` | rejestracja |
 | PATCH | `profil` | zmiana klasy postaci |
-| GET | `dane`, `opisy` | dane aplikacji, opisy sklepu |
+| PATCH | `konto` | zmiana nicku i e-maila (wymaga obecnego hasła) |
+| PATCH | `konto/haslo` | zmiana hasła (wymaga obecnego hasła) |
+| POST | `haslo/reset` | prośba o kod resetu hasła na e-mail (bez logowania) |
+| POST | `haslo/ustaw` | ustawienie nowego hasła kodem z wiadomości (bez logowania) |
+| POST | `powiadomienia/przeczytane` | oznaczenie powiadomienia (`{id}`) albo wszystkich jako przeczytane |
+| GET | `dane`, `opisy` | dane aplikacji (gildie użytkownika, powiadomienia), opisy sklepu |
 | POST | `gildie` | nowa gildia |
-| POST | `gildie/{id}/czlonkowie` | dołączenie do gildii |
+| POST | `gildie/dolacz` | dołączenie do gildii kodem zaproszenia (`{kod, klasa_postaci}`) |
+| POST | `gildie/{id}/kod` | nowy kod zaproszenia (Mistrz Gry), stary przestaje działać |
 | PATCH / DELETE | `czlonkowie/{id}` | zmiana roli / usunięcie członka |
 | POST | `gildie/{id}/zadania` | nowe zadanie |
 | PATCH / DELETE | `zadania/{id}` | edycja / usunięcie zadania |
@@ -49,13 +56,24 @@ Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie
 | POST | `zadania/{id}/archiwum`, `gildie/{id}/archiwum` | archiwizacja |
 | POST | `zadania/{id}/komentarze` | nowy komentarz |
 | DELETE | `komentarze/{id}` | usunięcie komentarza |
-| GET | `ranking` | zakładka Ranking: sezon, ranking gildii, gracze tygodnia i wszech czasów, odznaki |
+| GET | `ranking` | zakładka Ranking: sezon, ranking gildii, gracze tygodnia i wszech czasów, odznaki, poprzedni i wcześniejsze sezony |
 | POST | `sezony` | start sezonu (Mistrz Gry), z opcjonalnym opisem |
 | POST | `sezony/opis` | opis sezonu napisany przez AI na podstawie nazwy (Mistrz Gry) |
 | POST | `sezony/{id}/zakonczenie` | zakończenie sezonu (założyciel), nagrody i odznaki |
 | POST | `gildie/{id}/zakupy` | zakup / założenie nagrody |
 | DELETE | `gildie/{id}/zakupy` | zdjęcie wszystkich nagród (ustawienia domyślne) |
 | POST | `gildie/{id}/fabula`, `gildie/{id}/opisy` | opis zadania od AI, odświeżenie opisów sklepu |
+
+## Zmiany w wersji 2.2.0
+- **Przenoszenie zadań bez myszki:** na karcie zadania jest lista „Przenieś do…”, więc tablicę da się obsłużyć na telefonie i z klawiatury (przeciąganie nadal działa). Gracz nie zobaczy kolumny „Zakończone” (zatwierdza ją tylko Mistrz Gry).
+- **Limit prób logowania:** po 5 błędnych hasłach dla jednego loginu z tego samego adresu IP (albo 30 błędach z jednego IP) logowanie jest blokowane na 10 minut (odpowiedź 429 z czasem oczekiwania). Ten sam mechanizm chroni zmianę hasła, kody resetu (10 prób) i kody zaproszeń (10 prób).
+- **Dołączanie do gildii kodem:** każda gildia ma kod zaproszenia (np. `K7M2-9QXA`). Widzi go i może wygenerować nowy tylko Mistrz Gry (stary przestaje działać). Lista wszystkich gildii nie jest już pokazywana, a trasa dołączania po numerze gildii została usunięta.
+- **Konto:** w zakładce Profil można zmienić nick, e-mail (po podaniu hasła) i hasło. Na ekranie logowania jest „Nie pamiętasz hasła?”: kod resetu (ważny 30 minut, jednorazowy, w bazie tylko jego skrót) przychodzi e-mailem. Hasło musi mieć co najmniej 8 znaków, a rejestracja sprawdza format e-maila.
+- **Wyszukiwarka i filtry tablicy:** szukanie po tytule, opisie i osobach oraz filtry: osoba (w tym „Moje zadania”), priorytet, termin (po terminie, w ciągu 7 dni, bez terminu). Działają też w archiwum.
+- **Odświeżanie danych:** dane odświeżają się same co 30 s (gdy karta jest widoczna i nie edytujesz zadania) oraz po powrocie na kartę. Przycisk ↻ w nagłówku odświeża od razu.
+- **Powiadomienia:** dzwonek w nagłówku z licznikiem nieprzeczytanych. Dostajesz powiadomienia o przypisaniu do zadania, zatwierdzeniu misji (z XP i złotem), zbliżającym się lub minionym terminie (do 2 dni przed i do 14 dni po), końcu sezonu (też przypomnienie na 2 dni przed) i nowej odznace. Kliknięcie otwiera zadanie, ranking lub profil.
+- **Historia sezonów:** w Rankingu pod poprzednim sezonem jest lista wcześniejszych (do 12) z wynikami gildii, opisem i MVP.
+- **Baza:** nowa kolumna `gildie.kod_zaproszenia` oraz tabele `proby_logowania`, `resety_hasel`, `powiadomienia`.
 
 ## Zmiany w wersji 2.1.0
 - **Wygląd:** motyw zadania (Standardowy, Biznesowy, Fantasy, Sci-Fi) nie zmienia już szablonu całej strony. Zmienia się tylko kolor logo e-Gildii (kolor nazwy w nagłówku też). Strona tytułowa i motyw Standardowy mają logo główne.

@@ -54,6 +54,7 @@ const NUMERIC = {
   przypisanie_zadan: ['id_czlonka', 'id_zadania'], komentarze: ['id_komentarza', 'id_zadania', 'id_czlonka'],
 };
 const EMPTY = { ...Object.fromEntries(Object.keys(NUMERIC).map((k) => [k, []])), statystyki: {} };
+const NO_NOTES = { lista: [], nieprzeczytane: 0 };
 
 const BTN = 'rounded-sm px-3 py-1.5 text-sm disabled:opacity-50';
 const INPUT = 'w-full px-2 py-1.5 border rounded-sm text-sm';
@@ -96,7 +97,49 @@ function Toasts({ items }) {
 
 const TEST_ACCOUNTS = [['admin', 'admin123', 'Mistrz Gry'], ['czlonek1', 'gracz123', 'Gracz'], ['czlonek2', 'gracz123', 'Gracz']];
 
-function AuthScreen({ t, onSubmit }) {
+function ResetForm({ t, onRequest, onSet, onDone, onBack }) {
+  const [step, setStep] = useState(1);
+  const [f, setF] = useState({ email: '', code: '', password: '', again: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (step === 2 && f.password !== f.again) return setError('Hasła nie są takie same.');
+    setBusy(true);
+    const res = step === 1 ? await onRequest(f.email.trim()) : await onSet(f.code.trim(), f.password);
+    setBusy(false);
+    if (!res?.success) return;
+    if (step === 1) setStep(2); else onDone(f.email.trim());
+  };
+  return (
+    <form onSubmit={submit} className="p-6 space-y-3">
+      <div className="flex gap-4 border-b pb-2"><b>Reset hasła</b></div>
+      {step === 1 ? (
+        <>
+          <p className={`text-xs ${t.muted}`}>Podaj e-mail konta. Jeśli istnieje, wyślemy na niego jednorazowy kod (ważny 30 minut).</p>
+          <input required type="email" placeholder="E-mail" value={f.email} onChange={set('email')} className={`${INPUT} ${t.field}`} />
+          <button disabled={busy} className={`w-full ${BTN} ${t.btn}`}>{busy ? 'Wysyłam…' : 'Wyślij kod'}</button>
+          <button type="button" onClick={() => setStep(2)} className="text-xs underline">Mam już kod</button>
+        </>
+      ) : (
+        <>
+          <p className={`text-xs ${t.muted}`}>Wpisz kod z wiadomości i ustaw nowe hasło. Przy lokalnej instalacji (bez serwera poczty) wiadomość trafia do pliku {MAIL_LOG_HINT}.</p>
+          <input required placeholder="Kod (np. AB12C-D3E4F)" value={f.code} onChange={set('code')} autoComplete="one-time-code" className={`${INPUT} ${t.field}`} />
+          <input required type="password" minLength={PASSWORD_MIN_LENGTH} placeholder={`Nowe hasło (min. ${PASSWORD_MIN_LENGTH} znaków)`} value={f.password} onChange={set('password')} autoComplete="new-password" className={`${INPUT} ${t.field}`} />
+          <input required type="password" placeholder="Powtórz nowe hasło" value={f.again} onChange={set('again')} autoComplete="new-password" className={`${INPUT} ${t.field}`} />
+          {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+          <button disabled={busy} className={`w-full ${BTN} ${t.btn}`}>{busy ? 'Zapisuję…' : 'Ustaw nowe hasło'}</button>
+          <button type="button" onClick={() => setStep(1)} className="text-xs underline">Wyślij kod ponownie</button>
+        </>
+      )}
+      <button type="button" onClick={onBack} className="block text-xs underline">Wróć do logowania</button>
+    </form>
+  );
+}
+
+function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword }) {
   const [mode, setMode] = useState('login');
   const [f, setF] = useState({ username: '', email: '', password: '', fantasy: FANTASY_CLASSES[0], scifi: SCIFI_CLASSES[0] });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -104,14 +147,15 @@ function AuthScreen({ t, onSubmit }) {
   return (
     <div className={`min-h-screen flex items-center justify-center p-4 ${t.page}`}>
       <div className={`w-full max-w-3xl border rounded-sm grid md:grid-cols-2 ${t.card}`}>
+        {mode === 'reset' ? <ResetForm t={t} onRequest={onRequestReset} onSet={onSetPassword} onBack={() => setMode('login')} onDone={(email) => { setF({ ...f, email, password: '' }); setMode('login'); }} /> : (
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(mode, f); }} className="p-6 space-y-3">
           <div className="flex gap-4 border-b pb-2">
             <button type="button" onClick={() => setMode('login')} className={login ? 'font-bold' : 'opacity-60'}>Logowanie</button>
             <button type="button" onClick={() => setMode('register')} className={login ? 'opacity-60' : 'font-bold'}>Rejestracja</button>
           </div>
           {!login && <input required placeholder="Nazwa użytkownika" value={f.username} onChange={set('username')} className={`${INPUT} ${t.field}`} />}
-          <input required placeholder={login ? 'Login lub e-mail' : 'E-mail'} value={f.email} onChange={set('email')} className={`${INPUT} ${t.field}`} />
-          <input required type="password" placeholder="Hasło" value={f.password} onChange={set('password')} className={`${INPUT} ${t.field}`} />
+          <input required type={login ? 'text' : 'email'} placeholder={login ? 'Login lub e-mail' : 'E-mail'} value={f.email} onChange={set('email')} className={`${INPUT} ${t.field}`} />
+          <input required type="password" minLength={login ? undefined : PASSWORD_MIN_LENGTH} placeholder={login ? 'Hasło' : `Hasło (min. ${PASSWORD_MIN_LENGTH} znaków)`} value={f.password} onChange={set('password')} autoComplete={login ? 'current-password' : 'new-password'} className={`${INPUT} ${t.field}`} />
           {!login && (
             <>
               <select aria-label="Klasa fantasy" value={f.fantasy} onChange={set('fantasy')} className={`${INPUT} ${t.field}`}>{FANTASY_CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
@@ -119,6 +163,7 @@ function AuthScreen({ t, onSubmit }) {
             </>
           )}
           <button className={`w-full ${BTN} ${t.btn}`}>{login ? 'Zaloguj się' : 'Zarejestruj się'}</button>
+          {login && <button type="button" onClick={() => setMode('reset')} className="block text-xs underline">Nie pamiętasz hasła?</button>}
           <p className={`md:hidden text-xs text-center ${t.muted}`}>e-Gildia · wersja {APP_VERSION}</p>
           {login && (
             <div className="text-xs pt-2 space-y-1">
@@ -129,6 +174,7 @@ function AuthScreen({ t, onSubmit }) {
             </div>
           )}
         </form>
+        )}
         <aside className={`hidden md:flex flex-col items-center justify-center text-center gap-3 p-8 border-l ${t.inset}`}>
           <Logo theme="DEFAULT" big />
           <h1 className="font-pixel font-bold text-3xl">e-Gildia</h1>
@@ -143,7 +189,55 @@ function AuthScreen({ t, onSubmit }) {
 const ROLE_LABEL = { MISTRZ_GRY: 'Mistrz Gry', GRACZ: 'Gracz' };
 const TABS = [['kanban', 'Tablica'], ['guild', 'Gildia'], ['ranking', 'Ranking'], ['shop', 'Sklep'], ['profile', 'Profil']];
 
-function Header({ t, tab, setTab, guild, member, user, onLogout }) {
+const NOTE_ICON = { PRZYPISANIE: '📌', ZATWIERDZENIE: '✅', TERMIN: '⏰', SEZON: '🏆', ODZNAKA: '🏅' };
+const fmtTime = (v) => (v ? new Date(String(v).replace(' ', 'T')).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+
+function NotificationBell({ t, notes, onOpen, onReadAll }) {
+  const [open, setOpen] = useState(false);
+  const [side, setSide] = useState('right');
+  const box = useRef(null);
+  const toggle = () => {
+    if (!open) setSide((box.current?.getBoundingClientRect().right ?? 999) < 340 ? 'left' : 'right');
+    setOpen(!open);
+  };
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !box.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
+  }, [open]);
+  const unread = notes.nieprzeczytane;
+  return (
+    <div ref={box} className="relative">
+      <button onClick={toggle} aria-expanded={open} aria-label={`Powiadomienia${unread ? `: ${unread} nowych` : ''}`} className="relative px-1">
+        🔔{unread > 0 && <span className="absolute -top-1.5 -right-2 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-600 text-white text-[10px] leading-[1.1rem] text-center">{unread > 9 ? '9+' : unread}</span>}
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Powiadomienia" className={`absolute ${side === 'left' ? 'left-0' : 'right-0'} mt-2 w-80 max-w-[85vw] border rounded-sm shadow-lg z-40 text-sm ${t.card}`}>
+          <div className={`flex justify-between items-center px-3 py-2 border-b ${t.line}`}>
+            <b>Powiadomienia</b>
+            <button onClick={onReadAll} disabled={unread === 0} className="text-xs underline disabled:opacity-40">Oznacz wszystkie</button>
+          </div>
+          <ul className="max-h-80 overflow-y-auto">
+            {notes.lista.length === 0 && <li className={`px-3 py-4 text-center ${t.muted}`}>Brak powiadomień.</li>}
+            {notes.lista.map((n) => (
+              <li key={n.id_powiadomienia} className={`border-b ${t.line}`}>
+                <button onClick={() => { setOpen(false); onOpen(n); }} className={`w-full text-left px-3 py-2 flex gap-2 hover:bg-black/5 ${Number(n.przeczytane) ? 'opacity-70' : 'font-semibold'}`}>
+                  <span aria-hidden="true">{NOTE_ICON[n.typ] || '•'}</span>
+                  <span className="flex-1 min-w-0"><span className="block">{n.tresc}</span><span className={`block text-xs font-normal ${t.muted}`}>{fmtTime(n.data)}</span></span>
+                  {!Number(n.przeczytane) && <span className="w-2 h-2 mt-1.5 rounded-full bg-red-600 shrink-0" aria-label="nowe" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Header({ t, tab, setTab, guild, member, user, onLogout, notes, onOpenNote, onReadAll, onRefresh, refreshing }) {
   return (
     <header className={t.header}>
       <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -165,6 +259,8 @@ function Header({ t, tab, setTab, guild, member, user, onLogout }) {
           </div>
         )}
         <div className={`flex items-center gap-4 text-sm ${member ? '' : 'ml-auto'}`}>
+          <button onClick={onRefresh} disabled={refreshing} title="Odśwież dane" aria-label="Odśwież dane" className={`px-1 ${refreshing ? 'animate-spin' : ''}`}>↻</button>
+          <NotificationBell t={t} notes={notes} onOpen={onOpenNote} onReadAll={onReadAll} />
           <span className={`${member?.ramka_profilu || ''} rounded-full px-2`}><Avatar name={member?.avatar_ikona} /> {user?.nazwa_uzytkownika}</span>
           <button onClick={onLogout} className="underline">Wyloguj</button>
         </div>
@@ -280,7 +376,7 @@ function TaskDetail({ t, task, assigns, membersById, comments, me, isGM, onClose
   );
 }
 
-function TaskCard({ task, assigns, membersById, me, isGM, t, comments, onOpen, onDragStart, onEdit, onDelete, onSubtask, onPickTheme, onArchive }) {
+function TaskCard({ task, assigns, membersById, me, isGM, t, comments, onOpen, onDragStart, onEdit, onDelete, onSubtask, onPickTheme, onArchive, onMove }) {
   const done = task.status === 'ZAKONCZONE';
   const d = done ? null : daysLeft(task.termin);
   const finished = assigns.filter((a) => a.status_zad === 'ZAKONCZONE').length;
@@ -319,14 +415,52 @@ function TaskCard({ task, assigns, membersById, me, isGM, t, comments, onOpen, o
           </div>
         );
       })}
+      {!done && (
+        <select aria-label={`Przenieś zadanie: ${task.tytul}`} value="" onChange={(e) => e.target.value && onMove(task.id_zadania, e.target.value)} className={`w-full text-xs border rounded-sm py-0.5 ${t.field}`}>
+          <option value="">Przenieś do…</option>
+          {COLUMNS.filter(([id]) => id !== task.status && (id !== 'ZAKONCZONE' || isGM)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      )}
       {done && isGM && <button onClick={() => onArchive(task.id_zadania)} className="text-xs underline">Do archiwum</button>}
     </div>
   );
 }
 
+const NO_FILTERS = { q: '', who: 'all', prio: 'all', due: 'all' };
+
+const makeMatcher = (f, assignsByTask, membersById, me) => (x) => {
+  const assigns = assignsByTask.get(x.id_zadania) || [];
+  const q = f.q.trim().toLowerCase();
+  if (q) {
+    const people = assigns.map((a) => membersById.get(a.id_czlonka)?.user?.nazwa_uzytkownika || '').join(' ');
+    const hay = [x.tytul, x.opis_podstawowy, x.opis_fabularny_ai, people, ...assigns.map((a) => a.czynnosc)].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  if (f.who === 'mine' && !assigns.some((a) => a.id_czlonka === me?.id_czlonka)) return false;
+  if (f.who === 'none' && assigns.length > 0) return false;
+  if (!['all', 'mine', 'none'].includes(f.who) && !assigns.some((a) => a.id_czlonka === Number(f.who))) return false;
+  if (f.prio !== 'all' && x.priorytet !== f.prio) return false;
+  if (f.due !== 'all') {
+    const d = x.status === 'ZAKONCZONE' ? null : daysLeft(x.termin);
+    if (f.due === 'overdue' && !(d !== null && d < 0)) return false;
+    if (f.due === 'week' && !(d !== null && d >= 0 && d <= 7)) return false;
+    if (f.due === 'none' && x.termin) return false;
+  }
+  return true;
+};
+
 function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, membersById, me, isGM, commentsByTask, handlers }) {
   const [dragged, setDragged] = useState(null);
   const [view, setView] = useState('board');
+  const [flt, setFlt] = useState(NO_FILTERS);
+  const setF = (k) => (e) => setFlt({ ...flt, [k]: e.target.value });
+  const active = JSON.stringify(flt) !== JSON.stringify(NO_FILTERS);
+  const matches = makeMatcher(flt, assignsByTask, membersById, me);
+  const shown = Object.fromEntries(COLUMNS.map(([id]) => [id, tasksByStatus[id].filter(matches)]));
+  const total = COLUMNS.reduce((n, [id]) => n + tasksByStatus[id].length, 0);
+  const found = COLUMNS.reduce((n, [id]) => n + shown[id].length, 0);
+  const archivedShown = archived.filter(matches);
+  const field = `${INPUT} ${t.field} !w-auto`;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -334,10 +468,25 @@ function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, members
         <button onClick={() => setView(view === 'board' ? 'archive' : 'board')} className={`${BTN} border`}>{view === 'board' ? `Archiwum (${archived.length})` : 'Tablica'}</button>
         {isGM && <button onClick={handlers.onNew} className={`${BTN} ${t.btn}`}>+ Nowe zadanie</button>}
       </div>
+      <div role="search" className="flex flex-wrap items-center gap-2 text-sm">
+        <input type="search" aria-label="Szukaj zadań" placeholder="Szukaj: tytuł, opis, osoba…" value={flt.q} onChange={setF('q')} className={`${field} flex-1 min-w-[12rem]`} />
+        <select aria-label="Filtr: osoba" value={flt.who} onChange={setF('who')} className={field}>
+          <option value="all">Wszyscy</option><option value="mine">Moje zadania</option><option value="none">Bez przypisań</option>
+          {[...membersById.values()].map((m) => <option key={m.id_czlonka} value={m.id_czlonka}>{m.user?.nazwa_uzytkownika}</option>)}
+        </select>
+        <select aria-label="Filtr: priorytet" value={flt.prio} onChange={setF('prio')} className={field}>
+          <option value="all">Każdy priorytet</option>{PRIORITY_KEYS.map((k) => <option key={k} value={k}>{PRIORITIES[k]}</option>)}
+        </select>
+        <select aria-label="Filtr: termin" value={flt.due} onChange={setF('due')} className={field}>
+          <option value="all">Każdy termin</option><option value="overdue">Po terminie</option><option value="week">W ciągu 7 dni</option><option value="none">Bez terminu</option>
+        </select>
+        {active && <button onClick={() => setFlt(NO_FILTERS)} className="underline">Wyczyść filtry</button>}
+        {active && <span className={`text-xs ${t.muted}`} role="status">{view === 'board' ? `Pokazano ${found} z ${total}` : `Pokazano ${archivedShown.length} z ${archived.length}`}</span>}
+      </div>
       {view === 'archive' ? (
         <div className="grid md:grid-cols-3 gap-3">
-          {archived.length === 0 && <p className={`text-sm border rounded-sm p-3 ${t.card}`}>Archiwum jest puste.</p>}
-          {archived.map((x) => (
+          {archivedShown.length === 0 && <p className={`text-sm border rounded-sm p-3 ${t.card}`}>{archived.length === 0 ? 'Archiwum jest puste.' : 'Żadne zadanie nie pasuje do filtrów.'}</p>}
+          {archivedShown.map((x) => (
             <div key={x.id_zadania} className={`border rounded-sm p-3 text-sm space-y-1 ${t.card}`}>
               <button onClick={() => handlers.onOpen(x.id_zadania)} className="font-semibold underline">{x.tytul}</button>
               <div className="text-xs">{x.nagroda_xp} XP · <Gold n={x.nagroda_waluta} /> · zakończono {fmtDate(x.data_zakonczenia)}</div>
@@ -350,9 +499,9 @@ function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, members
           {COLUMNS.map(([id, label]) => (
             <div key={id} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (dragged) handlers.onMove(dragged, id); setDragged(null); }}
               className={`border rounded-sm p-3 min-h-[50vh] space-y-3 ${t.card}`}>
-              <div className="font-semibold text-sm flex justify-between">{label}<span>{tasksByStatus[id].length}</span></div>
+              <div className="font-semibold text-sm flex justify-between">{label}<span>{active ? `${shown[id].length}/${tasksByStatus[id].length}` : tasksByStatus[id].length}</span></div>
               {id === 'ZAKONCZONE' && isGM && tasksByStatus[id].length > 1 && <button onClick={handlers.onArchiveAll} className="text-xs underline">Archiwizuj wszystkie</button>}
-              {tasksByStatus[id].map((x) => (
+              {shown[id].map((x) => (
                 <TaskCard key={x.id_zadania} task={x} assigns={assignsByTask.get(x.id_zadania) || []} membersById={membersById} me={me} isGM={isGM} t={t}
                   comments={(commentsByTask.get(x.id_zadania) || []).length} onDragStart={() => setDragged(x.id_zadania)} {...handlers} />
               ))}
@@ -386,19 +535,32 @@ function GuildTab({ t, themeKey, guilds, myGuildIds, currentGuildId, currentGuil
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [creating, setCreating] = useState(false);
+  const [code, setCode] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [sureCode, setSureCode] = useState(false);
+  const copyCode = async () => {
+    try { await navigator.clipboard.writeText(currentGuild.kod_zaproszenia); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) { }
+  };
   return (
     <div className="grid md:grid-cols-[13rem_1fr] gap-6">
       <aside className="space-y-3">
         <h2 className="font-bold">Gildie</h2>
         <ul className="space-y-1 text-sm">
+          {guilds.length === 0 && <li className={t.muted}>Nie należysz jeszcze do żadnej gildii.</li>}
           {guilds.map((g) => (
-            <li key={g.id_gildii} className="flex justify-between gap-2">
-              {myGuildIds.has(g.id_gildii)
-                ? <button onClick={() => on.enter(g.id_gildii)} className={currentGuildId === g.id_gildii ? 'font-bold underline underline-offset-4' : 'opacity-75 hover:opacity-100'}><Avatar name={g.avatar_gildii} /> {g.nazwa}</button>
-                : <><span><Avatar name={g.avatar_gildii} /> {g.nazwa}</span><button onClick={() => on.join(g.id_gildii)} className="underline">Dołącz</button></>}
+            <li key={g.id_gildii}>
+              <button onClick={() => on.enter(g.id_gildii)} className={currentGuildId === g.id_gildii ? 'font-bold underline underline-offset-4' : 'opacity-75 hover:opacity-100'}><Avatar name={g.avatar_gildii} /> {g.nazwa}</button>
             </li>
           ))}
         </ul>
+        <form className="space-y-1" onSubmit={async (e) => { e.preventDefault(); const res = await on.join(code.trim()); if (res?.success) setCode(''); }}>
+          <label className="text-xs font-semibold" htmlFor="kod-gildii">Dołącz kodem zaproszenia</label>
+          <div className="flex gap-1">
+            <input id="kod-gildii" required maxLength={20} placeholder="XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" className={`${INPUT} ${t.field} uppercase`} />
+            <button className={`${BTN} ${t.btn}`}>Dołącz</button>
+          </div>
+          <p className={`text-xs ${t.muted}`}>Kod dostaniesz od Mistrza Gry gildii.</p>
+        </form>
         <button onClick={() => setCreating(!creating)} className="text-sm underline">{creating ? 'Anuluj' : '+ Załóż gildię'}</button>
         {creating && (
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); on.create(name.trim(), desc.trim()); setName(''); setDesc(''); setCreating(false); }}>
@@ -414,6 +576,15 @@ function GuildTab({ t, themeKey, guilds, myGuildIds, currentGuildId, currentGuil
           <div>
             <h1 className="text-2xl font-bold">{currentGuild ? <><Avatar name={currentGuild.avatar_gildii} /> {currentGuild.nazwa}</> : 'Nie należysz do żadnej gildii'}</h1>
             {currentGuild?.opis && <p className={`text-sm ${t.muted}`}>{currentGuild.opis}</p>}
+            {isGM && currentGuild?.kod_zaproszenia && (
+              <div className={`mt-2 text-sm flex flex-wrap items-center gap-x-3 gap-y-1 border rounded-sm px-3 py-2 ${t.inset}`}>
+                <span>Kod zaproszenia: <b className="font-mono tracking-wider select-all">{currentGuild.kod_zaproszenia}</b></span>
+                <button onClick={copyCode} className="underline">{copied ? 'Skopiowano' : 'Kopiuj'}</button>
+                {sureCode
+                  ? <span>Stary kod przestanie działać. <button onClick={() => { setSureCode(false); on.newCode(currentGuild.id_gildii); }} className="underline text-red-600">Wygeneruj</button> <button onClick={() => setSureCode(false)} className="underline">Anuluj</button></span>
+                  : <button onClick={() => setSureCode(true)} className="underline">Nowy kod</button>}
+              </div>
+            )}
           </div>
           {currentGuildId && <button onClick={() => on.leave(currentGuildId)} className="text-sm underline text-red-600">Opuść gildię</button>}
         </div>
@@ -517,7 +688,47 @@ function ShopTab({ t, member, guild, userName, isGM, owned, unlocked, opisy, onR
   );
 }
 
-function ProfileTab({ t, themeKey, user, member, guild, stats, badges, onClassSave }) {
+function AccountSettings({ t, user, onSaveProfile, onChangePassword }) {
+  const [p, setP] = useState({ username: user.nazwa_uzytkownika, email: user.email || '', password: '' });
+  const [w, setW] = useState({ current: '', next: '', again: '' });
+  const [error, setError] = useState('');
+  const field = `${INPUT} ${t.field}`;
+  const saveProfile = async (e) => {
+    e.preventDefault();
+    const res = await onSaveProfile(p.username.trim(), p.email.trim(), p.password);
+    if (res?.success) setP({ ...p, password: '' });
+  };
+  const savePassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (w.next !== w.again) return setError('Nowe hasła nie są takie same.');
+    const res = await onChangePassword(w.current, w.next);
+    if (res?.success) setW({ current: '', next: '', again: '' });
+  };
+  return (
+    <Section center t={t} title="Ustawienia konta">
+      <div className="grid md:grid-cols-2 gap-6 text-left max-w-3xl mx-auto">
+        <form onSubmit={saveProfile} className="space-y-2">
+          <h3 className="font-semibold text-sm">Nick i e-mail</h3>
+          <label className="text-xs block">Nazwa użytkownika<input required maxLength={50} value={p.username} onChange={(e) => setP({ ...p, username: e.target.value })} className={field} /></label>
+          <label className="text-xs block">E-mail<input required type="email" maxLength={100} value={p.email} onChange={(e) => setP({ ...p, email: e.target.value })} className={field} /></label>
+          <label className="text-xs block">Obecne hasło (potwierdzenie)<input required type="password" value={p.password} onChange={(e) => setP({ ...p, password: e.target.value })} autoComplete="current-password" className={field} /></label>
+          <button className={`${BTN} ${t.btn}`}>Zapisz dane</button>
+        </form>
+        <form onSubmit={savePassword} className="space-y-2">
+          <h3 className="font-semibold text-sm">Zmiana hasła</h3>
+          <label className="text-xs block">Obecne hasło<input required type="password" value={w.current} onChange={(e) => setW({ ...w, current: e.target.value })} autoComplete="current-password" className={field} /></label>
+          <label className="text-xs block">Nowe hasło (min. {PASSWORD_MIN_LENGTH} znaków)<input required type="password" minLength={PASSWORD_MIN_LENGTH} value={w.next} onChange={(e) => setW({ ...w, next: e.target.value })} autoComplete="new-password" className={field} /></label>
+          <label className="text-xs block">Powtórz nowe hasło<input required type="password" value={w.again} onChange={(e) => setW({ ...w, again: e.target.value })} autoComplete="new-password" className={field} /></label>
+          {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+          <button className={`${BTN} ${t.btn}`}>Zmień hasło</button>
+        </form>
+      </div>
+    </Section>
+  );
+}
+
+function ProfileTab({ t, themeKey, user, member, guild, stats, badges, onClassSave, onSaveProfile, onChangePassword }) {
   const [fantasy, setFantasy] = useState(FANTASY_CLASSES[0]);
   const [scifi, setScifi] = useState(SCIFI_CLASSES[0]);
   useEffect(() => {
@@ -585,7 +796,21 @@ function ProfileTab({ t, themeKey, user, member, guild, stats, badges, onClassSa
           </Section>
         </>
       )}
+      <AccountSettings t={t} user={user} onSaveProfile={onSaveProfile} onChangePassword={onChangePassword} />
     </div>
+  );
+}
+
+function SeasonSummary({ t, s }) {
+  return (
+    <>
+      <ol className="text-sm">
+        {s.wyniki.length === 0 && <li className={t.muted}>Brak wyników.</li>}
+        {s.wyniki.map((g) => <li key={g.id_gildii} className={`py-1 border-b ${t.line}`}>{medal(g.miejsce)} <Avatar name={g.avatar_gildii} /> {g.nazwa} <span className={`text-xs ${t.muted}`}>· {Number(g.wynik).toFixed(1)} pkt/os., {g.punkty} XP</span></li>)}
+      </ol>
+      {s.opis && <p className={`text-sm italic ${t.muted}`}>{s.opis}</p>}
+      {s.mvp && <p className="text-sm">⭐ MVP sezonu: <b>{s.mvp.nazwa}</b> ({s.mvp.gildia}), {s.mvp.xp} XP.</p>}
+    </>
   );
 }
 
@@ -597,8 +822,10 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
   const [rules, setRules] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [openSeason, setOpenSeason] = useState(null);
   if (!rank) return <p className={`text-sm ${t.muted}`}>Wczytuję ranking…</p>;
   const { sezon, gildie, poprzedni_sezon: prev, gracze_tydzien: week, gracze_ogolem: all, nagrody } = rank;
+  const history = rank.wczesniejsze_sezony || [];
   const generate = async () => {
     setBusy(true);
     const res = await onGenerate({ nazwa: name.trim() });
@@ -672,11 +899,29 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
 
       {prev && (
         <Section t={t} title={`Poprzedni sezon: ${prev.nazwa}`} right={<span className={`text-xs ${t.muted}`}>{fmtDate(prev.data_start)} – {fmtDate(prev.data_koniec)}</span>}>
-          <ol className="text-sm">
-            {prev.wyniki.map((g) => <li key={g.id_gildii} className={`py-1 border-b ${t.line}`}>{medal(g.miejsce)} <Avatar name={g.avatar_gildii} /> {g.nazwa} <span className={`text-xs ${t.muted}`}>· {Number(g.wynik).toFixed(1)} pkt/os., {g.punkty} XP</span></li>)}
-          </ol>
-          {prev.opis && <p className={`text-sm italic ${t.muted}`}>{prev.opis}</p>}
-          {prev.mvp && <p className="text-sm">⭐ MVP sezonu: <b>{prev.mvp.nazwa}</b> ({prev.mvp.gildia}), {prev.mvp.xp} XP.</p>}
+          <SeasonSummary t={t} s={prev} />
+        </Section>
+      )}
+
+      {history.length > 0 && (
+        <Section t={t} title={`Wcześniejsze sezony (${history.length})`}>
+          <ul className="text-sm">
+            {history.map((h) => {
+              const open = openSeason === h.id_sezonu;
+              const winner = h.wyniki.find((g) => g.miejsce === 1 && g.punkty > 0);
+              return (
+                <li key={h.id_sezonu} className={`py-1.5 border-b ${t.line}`}>
+                  <button aria-expanded={open} onClick={() => setOpenSeason(open ? null : h.id_sezonu)} className="w-full text-left flex flex-wrap gap-x-3 items-baseline">
+                    <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+                    <b className="flex-1 min-w-[8rem]">{h.nazwa}</b>
+                    {winner && <span className="text-xs">🥇 {winner.nazwa}</span>}
+                    <span className={`text-xs ${t.muted}`}>{fmtDate(h.data_start)} – {fmtDate(h.data_koniec)}</span>
+                  </button>
+                  {open && <div className="pl-5 pt-2 space-y-2"><SeasonSummary t={t} s={h} /></div>}
+                </li>
+              );
+            })}
+          </ul>
         </Section>
       )}
     </div>
@@ -693,40 +938,58 @@ function App() {
   const [modal, setModal] = useState(null);
   const [aiDesc, setAiDesc] = useState({});
   const [rank, setRank] = useState(null);
+  const [notes, setNotes] = useState(NO_NOTES);
+  const [refreshing, setRefreshing] = useState(false);
   const [chosenClass, setChosenClass] = useState(`${FANTASY_CLASSES[0]} | ${SCIFI_CLASSES[0]}`);
   const prevUnlocked = useRef(null);
   const toastId = useRef(0);
+  const seenNote = useRef(null);
+  const busyFetch = useRef(false);
 
   const notify = (title, message = '', error = false) => {
     const id = ++toastId.current;
     setToasts((p) => [{ id, title, message, error }, ...p.slice(0, 2)]);
     setTimeout(() => setToasts((p) => p.filter((n) => n.id !== id)), 4000);
   };
-  const resetSession = () => { setUserId(null); setGuildId(null); setData(EMPTY); setGlobalTheme('DEFAULT'); setTab('kanban'); setModal(null); setAiDesc({}); setRank(null); };
+  const resetSession = () => { setUserId(null); setGuildId(null); setData(EMPTY); setGlobalTheme('DEFAULT'); setTab('kanban'); setModal(null); setAiDesc({}); setRank(null); setNotes(NO_NOTES); seenNote.current = null; };
 
-  const api = async (method, path, body, errorTitle = 'Błąd') => {
+  const api = async (method, path, body, errorTitle = 'Błąd', quiet = false) => {
     try {
       const res = await fetch(`${API_BASE}/${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
       const json = await res.json();
       if (!json.success) {
         if (json.code === 'AUTH' && userId) resetSession();
-        notify(errorTitle, json.error || 'Operacja nie powiodła się.', true);
+        if (!quiet || json.code === 'AUTH') notify(errorTitle, json.error || 'Operacja nie powiodła się.', true);
       }
       return json;
     } catch (e) {
-      notify('Błąd sieci', 'Nie udało się połączyć z serwerem.', true);
+      if (!quiet) notify('Błąd sieci', 'Nie udało się połączyć z serwerem.', true);
       return null;
     }
   };
-  const fetchData = async () => {
-    const res = await api('GET', 'dane');
+  const fetchData = async (quiet = false) => {
+    const res = await api('GET', 'dane', undefined, 'Błąd', quiet);
     if (!res?.success) return null;
+    const incoming = res.data.powiadomienia || NO_NOTES;
+    const top = incoming.lista.reduce((m, n) => Math.max(m, Number(n.id_powiadomienia)), 0);
+    if (seenNote.current !== null) incoming.lista.filter((n) => !Number(n.przeczytane) && Number(n.id_powiadomienia) > seenNote.current).slice(0, 2).reverse().forEach((n) => notify('Powiadomienie', n.tresc));
+    seenNote.current = Math.max(seenNote.current ?? 0, top);
+    setNotes(incoming);
     const fixed = { statystyki: Array.isArray(res.data.statystyki) ? {} : res.data.statystyki };
     for (const [table, keys] of Object.entries(NUMERIC)) {
       fixed[table] = res.data[table].map((row) => { const o = { ...row }; keys.forEach((k) => { if (o[k] != null) o[k] = Number(o[k]); }); return o; });
     }
     setData(fixed);
     return fixed;
+  };
+  const refresh = async (manual = false) => {
+    if (busyFetch.current) return;
+    busyFetch.current = true;
+    if (manual) setRefreshing(true);
+    await fetchData(!manual);
+    if (tab === 'ranking' || tab === 'profile') await fetchRanking();
+    if (manual) setRefreshing(false);
+    busyFetch.current = false;
   };
   const fetchRanking = async () => {
     const res = await api('GET', 'ranking');
@@ -780,9 +1043,25 @@ function App() {
     setUserId(res.id_uzytkownika);
     setGuildId(fresh.czlonkowie_gildii.find((m) => m.id_uzytkownika === res.id_uzytkownika)?.id_gildii ?? null);
     setTab(fresh.czlonkowie_gildii.some((m) => m.id_uzytkownika === res.id_uzytkownika) ? 'kanban' : 'guild');
-    notify(login ? 'Zalogowano' : 'Konto utworzone', login ? '' : 'Stwórz gildię lub dołącz do istniejącej.');
+    notify(login ? 'Zalogowano' : 'Konto utworzone', login ? '' : 'Stwórz gildię albo dołącz kodem zaproszenia od Mistrza Gry.');
   };
   const logout = async () => { await api('DELETE', 'sesje'); resetSession(); };
+  const requestReset = (email) => api('POST', 'haslo/reset', { email }, 'Reset hasła').then((res) => { if (res?.success) notify('Kod wysłany', 'Jeśli konto istnieje, wiadomość z kodem jest w drodze.'); return res; });
+  const setNewPassword = (code, new_password) => api('POST', 'haslo/ustaw', { code, new_password }, 'Reset hasła').then((res) => { if (res?.success) notify('Hasło zmienione', 'Zaloguj się nowym hasłem.'); return res; });
+  const saveProfile = (username, email, password) => act('PATCH', 'konto', { username, email, password }, ['Zapisano dane konta', ''], null, 'Dane konta');
+  const changePassword = (password, new_password) => api('PATCH', 'konto/haslo', { password, new_password }, 'Zmiana hasła').then((res) => { if (res?.success) notify('Hasło zmienione', ''); return res; });
+
+  const readNotes = async (id) => {
+    const res = await api('POST', 'powiadomienia/przeczytane', id ? { id } : {}, 'Powiadomienia', true);
+    if (res?.success) setNotes({ lista: res.lista, nieprzeczytane: res.nieprzeczytane });
+  };
+  const openNote = (n) => {
+    if (!Number(n.przeczytane)) readNotes(n.id_powiadomienia);
+    const task = taskById.get(Number(n.id_obiektu));
+    if (['PRZYPISANIE', 'ZATWIERDZENIE', 'TERMIN'].includes(n.typ) && task) { setGuildId(task.id_gildii); setTab('kanban'); setModal({ type: 'detail', id: task.id_zadania }); }
+    else if (n.typ === 'SEZON') setTab('ranking');
+    else if (n.typ === 'ODZNAKA') setTab('profile');
+  };
 
   const taskPayload = (f) => ({
     tytul: f.title.trim(), opis: f.basic.trim(), xp: Number(f.xp) || 0, gold: Number(f.gold) || 0,
@@ -826,7 +1105,8 @@ function App() {
   const guildActions = {
     enter: setGuildId,
     create: (nazwa, opis) => act('POST', 'gildie', { nazwa, opis, klasa_postaci: chosenClass }, ['Utworzono gildię', ''], (r) => setGuildId(r.id_gildii)),
-    join: (id_gildii) => act('POST', `gildie/${id_gildii}/czlonkowie`, { klasa_postaci: chosenClass }, ['Dołączono do gildii', ''], () => setGuildId(id_gildii)),
+    join: (kod) => act('POST', 'gildie/dolacz', { kod, klasa_postaci: chosenClass }, ['Dołączono do gildii', ''], (r) => setGuildId(r.id_gildii), 'Dołączanie'),
+    newCode: (id_gildii) => act('POST', `gildie/${id_gildii}/kod`, {}, ['Nowy kod zaproszenia', 'Poprzedni kod przestał działać.']),
     leave: (id_gildii) => {
       const m = data.czlonkowie_gildii.find((x) => x.id_gildii === id_gildii && x.id_uzytkownika === userId);
       return m && act('DELETE', `czlonkowie/${m.id_czlonka}`, {}, ['Opuszczono gildię', ''], () => setGuildId(null));
@@ -847,16 +1127,27 @@ function App() {
     if (userId && (tab === 'ranking' || tab === 'profile')) fetchRanking();
   }, [userId, tab]);
 
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  const editing = modal?.type === 'task';
+  useEffect(() => {
+    if (!userId) return undefined;
+    const tick = () => { if (!document.hidden && !editing) refreshRef.current(false); };
+    const timer = setInterval(tick, REFRESH_SECONDS * 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, [userId, editing]);
+
   useEffect(() => {
     if (userId) api('GET', 'opisy').then((res) => res?.success && setAiDesc(res.opisy || {}));
   }, [userId]);
 
-  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} /></>;
+  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} onRequestReset={requestReset} onSetPassword={setNewPassword} /></>;
 
   return (
     <div className={`min-h-screen flex flex-col ${theme.page}`}>
       <Toasts items={toasts} />
-      <Header t={theme} tab={tab} setTab={setTab} guild={guild} member={me} user={user} onLogout={logout} />
+      <Header t={theme} tab={tab} setTab={setTab} guild={guild} member={me} user={user} onLogout={logout} notes={notes} onOpenNote={openNote} onReadAll={() => readNotes(null)} onRefresh={() => refresh(true)} refreshing={refreshing} />
       <main className={`w-full max-w-6xl mx-auto px-4 py-6 flex-1 ${theme.panel}`}>
         {!guildId && !['guild', 'ranking', 'profile'].includes(tab) && (
           <div className={`border rounded-sm p-6 text-center mb-4 ${theme.card}`}>
@@ -873,7 +1164,8 @@ function App() {
           onFinish={(id) => act('POST', `sezony/${id}/zakonczenie`, {}, ['Sezon zakończony', 'Nagrody zostały przyznane.'], fetchRanking)} />}
         {tab === 'shop' && guildId && <ShopTab t={theme} member={me} guild={guild} userName={user?.nazwa_uzytkownika} isGM={isGM} owned={owned} unlocked={unlocked} opisy={aiDesc} onRefresh={refreshDescriptions} onBuy={buyReward} onReset={resetLook} />}
         {tab === 'profile' && user && <ProfileTab t={theme} themeKey={theme.key} user={user} member={me} guild={guild} stats={myStats} badges={rank?.odznaki || []}
-          onClassSave={(a, b) => act('PATCH', 'profil', { klasa_fantasy: a, klasa_scifi: b }, ['Klasa zmieniona', ''], () => setChosenClass(`${a} | ${b}`))} />}
+          onClassSave={(a, b) => act('PATCH', 'profil', { klasa_fantasy: a, klasa_scifi: b }, ['Klasa zmieniona', ''], () => setChosenClass(`${a} | ${b}`))}
+          onSaveProfile={saveProfile} onChangePassword={changePassword} />}
       </main>
 
       {modal?.type === 'task' && (

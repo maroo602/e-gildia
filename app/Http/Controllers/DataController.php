@@ -11,6 +11,7 @@ use App\Repositories\GuildRepository;
 use App\Repositories\TaskRepository;
 use App\Repositories\UserRepository;
 use App\Services\AchievementService;
+use App\Services\NotificationService;
 use App\Services\SeasonService;
 use Illuminate\Http\JsonResponse;
 
@@ -18,7 +19,7 @@ final class DataController extends ApiController
 {
     public function __construct(private UserRepository $users, private GuildRepository $guilds, private TaskRepository $tasks,
                                 private CommentRepository $comments, private AchievementService $achievements, private DescriptionRepository $descriptions,
-                                private SeasonService $seasons)
+                                private SeasonService $seasons, private NotificationService $notes)
     {
     }
 
@@ -32,9 +33,11 @@ final class DataController extends ApiController
         foreach ($mine as $m) {
             $stats[(int)$m['id_czlonka']] = $this->achievements->stats($m);
         }
+        $this->notes->refresh($uid, $mine !== []);
         return $this->ok(['data' => [
             'uzytkownicy' => $this->users->visibleTo($uid, $ids),
-            'gildie' => $this->guilds->all(),
+            'gildie' => $this->guilds->ofUser($uid),
+            'powiadomienia' => $this->notes->overview($uid),
             'czlonkowie_gildii' => $this->guilds->membersOf($ids),
             'zadania' => $this->tasks->inGuilds($ids),
             'przypisanie_zadan' => $this->tasks->assignmentsInGuilds($ids),

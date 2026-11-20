@@ -13,7 +13,7 @@ use DateTime;
 
 final class SeasonService
 {
-    public function __construct(private SeasonRepository $seasons, private RankingRepository $ranking, private GuildRepository $guilds, private Database $db)
+    public function __construct(private SeasonRepository $seasons, private RankingRepository $ranking, private GuildRepository $guilds, private Database $db, private NotificationService $notes)
     {
     }
 
@@ -66,13 +66,19 @@ final class SeasonService
             $table = $this->standings($from, $to);
             $this->seasons->saveResults($id, $table);
             foreach ($table as $row) {
+                $members = $this->guilds->memberUsers($row['id_gildii']);
+                $result = $row['punkty'] <= 0 ? 'Twoja gildia nie zdobyła punktów.' : "Twoja gildia zajęła {$row['miejsce']}. miejsce (" . number_format((float)$row['wynik'], 1, ',', '') . ' pkt/os.).';
+                foreach ($members as $m) {
+                    $this->notes->seasonEnded((int)$m['id_uzytkownika'], $id, "Sezon „{$season['nazwa']}” zakończony. $result");
+                }
                 if ($row['punkty'] <= 0 || $row['miejsce'] > 3) {
                     continue;
                 }
                 $label = $row['miejsce'] === 1 ? "Mistrz sezonu: {$season['nazwa']}" : "Podium sezonu ({$row['miejsce']}. miejsce): {$season['nazwa']}";
-                foreach ($this->guilds->memberIds($row['id_gildii']) as $memberId) {
-                    $this->guilds->addGold((int)$memberId, SEASON_PRIZES[$row['miejsce']]);
-                    $this->seasons->addBadge((int)$memberId, $id, $row['miejsce'] === 1 ? 'MISTRZ' : 'PODIUM', $label);
+                foreach ($members as $m) {
+                    $this->guilds->addGold((int)$m['id_czlonka'], SEASON_PRIZES[$row['miejsce']]);
+                    $this->seasons->addBadge((int)$m['id_czlonka'], $id, $row['miejsce'] === 1 ? 'MISTRZ' : 'PODIUM', $label);
+                    $this->notes->badge((int)$m['id_uzytkownika'], $id, 'Odznaka: ' . $label . ' (+' . SEASON_PRIZES[$row['miejsce']] . ' złota).');
                 }
             }
             $mvp = $this->ranking->topMembers($from, $to, 1)[0] ?? null;
@@ -80,8 +86,19 @@ final class SeasonService
                 $this->guilds->addGold((int)$mvp['id_czlonka'], SEASON_MVP_GOLD);
                 $this->seasons->addBadge((int)$mvp['id_czlonka'], $id, 'MVP', "MVP sezonu: {$season['nazwa']}");
                 $this->seasons->setMvp($id, (string)$mvp['nazwa'], (string)$mvp['gildia'], (int)$mvp['xp']);
+                $mvpMember = $this->guilds->memberById((int)$mvp['id_czlonka']);
+                if ($mvpMember !== null) {
+                    $this->notes->badge((int)$mvpMember['id_uzytkownika'], $id, "Odznaka: MVP sezonu: {$season['nazwa']} (+" . SEASON_MVP_GOLD . ' złota).');
+                }
             }
         });
+    }
+
+    private function summary(array $season, array $results): array
+    {
+        return ['id_sezonu' => (int)$season['id_sezonu'], 'nazwa' => $season['nazwa'], 'opis' => $season['opis'], 'data_start' => $season['data_start'], 'data_koniec' => $season['data_koniec'],
+            'wyniki' => $results,
+            'mvp' => $season['mvp_nazwa'] === null ? null : ['nazwa' => $season['mvp_nazwa'], 'gildia' => $season['mvp_gildia'], 'xp' => (int)$season['mvp_xp']]];
     }
 
     public function overview(int $uid): array
@@ -102,13 +119,15 @@ final class SeasonService
             $current = ['id_sezonu' => (int)$active['id_sezonu'], 'nazwa' => $active['nazwa'], 'opis' => $active['opis'], 'data_start' => $active['data_start'], 'data_koniec' => $active['data_koniec'],
                         'dni_do_konca' => max(0, $left), 'moj' => (int)$active['utworzony_przez'] === $uid];
         }
-        $previous = $last === null ? null : ['id_sezonu' => (int)$last['id_sezonu'], 'nazwa' => $last['nazwa'], 'opis' => $last['opis'], 'data_start' => $last['data_start'], 'data_koniec' => $last['data_koniec'],
-            'wyniki' => $this->seasons->results((int)$last['id_sezonu']),
-            'mvp' => $last['mvp_nazwa'] === null ? null : ['nazwa' => $last['mvp_nazwa'], 'gildia' => $last['mvp_gildia'], 'xp' => (int)$last['mvp_xp']]];
+        $previous = $last === null ? null : $this->summary($last, $this->seasons->results((int)$last['id_sezonu']));
+        $earlier = $this->seasons->finished(SEASON_HISTORY_LIMIT, $last === null ? 0 : (int)$last['id_sezonu']);
+        $results = $this->seasons->resultsFor(array_map(static fn (array $e): int => (int)$e['id_sezonu'], $earlier));
+        $history = array_map(fn (array $e): array => $this->summary($e, $results[(int)$e['id_sezonu']] ?? []), $earlier);
         return [
             'sezon' => $current,
             'gildie' => $table,
             'poprzedni_sezon' => $previous,
+            'wczesniejsze_sezony' => $history,
             'gracze_tydzien' => Ranking::players($this->ranking->topMembers($week[0], $week[1], 10)),
             'gracze_ogolem' => Ranking::players($this->ranking->topMembersAllTime(10)),
             'odznaki' => $this->seasons->badgesOf($uid),

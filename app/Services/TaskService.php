@@ -12,7 +12,7 @@ use App\Support\Database;
 
 final class TaskService
 {
-    public function __construct(private TaskRepository $tasks, private GuildRepository $guilds, private Database $db, private Access $access)
+    public function __construct(private TaskRepository $tasks, private GuildRepository $guilds, private Database $db, private Access $access, private NotificationService $notes)
     {
     }
 
@@ -43,13 +43,14 @@ final class TaskService
         $title = $r->text('tytul', 150);
         $title !== '' || throw new ApiException('Podaj tytuł zadania.');
         $assignments = $this->cleanAssignments($r->items('assignments'), $guildId);
-        $this->db->transaction(function () use ($r, $guildId, $gm, $title, $assignments) {
+        $this->db->transaction(function () use ($r, $uid, $guildId, $gm, $title, $assignments) {
             $id = $this->tasks->create([
                 'guild' => $guildId, 'author' => $gm['id_czlonka'], 'title' => $title, 'desc' => $r->text('opis', 5000), 'story' => $r->text('opis_ai', 5000),
                 'xp' => $r->int('xp', 0, MAX_REWARD_VALUE), 'gold' => $r->int('gold', 0, MAX_REWARD_VALUE), 'theme' => $r->oneOf('theme', TASK_THEMES, 'DEFAULT'),
                 'deadline' => $r->day('termin'), 'priority' => $r->oneOf('priorytet', TASK_PRIORITIES, 'SREDNI'),
             ]);
             $this->tasks->replaceAssignments($id, $assignments, false);
+            $this->notes->assigned($id, $title, $this->guilds->userIdsOf(array_column($assignments, 'id')), $uid);
         });
     }
 
@@ -61,10 +62,13 @@ final class TaskService
         $title = $r->text('tytul', 150);
         $title !== '' || throw new ApiException('Podaj tytuł zadania.');
         $assignments = $this->cleanAssignments($r->items('assignments'), (int)$task['id_gildii']);
-        $this->db->transaction(function () use ($r, $taskId, $title, $assignments) {
+        $this->db->transaction(function () use ($r, $uid, $taskId, $title, $assignments) {
+            $before = array_map('intval', array_column($this->tasks->assignedMembers($taskId), 'id_czlonka'));
             $this->tasks->update($taskId, ['title' => $title, 'desc' => $r->text('opis', 5000), 'xp' => $r->int('xp', 0, MAX_REWARD_VALUE),
                 'gold' => $r->int('gold', 0, MAX_REWARD_VALUE), 'deadline' => $r->day('termin'), 'priority' => $r->oneOf('priorytet', TASK_PRIORITIES, 'SREDNI')]);
             $this->tasks->replaceAssignments($taskId, $assignments, true);
+            $added = array_values(array_diff(array_column($assignments, 'id'), $before));
+            $this->notes->assigned($taskId, $title, $this->guilds->userIdsOf($added), $uid);
         });
     }
 
@@ -99,7 +103,11 @@ final class TaskService
                 return 0;
             }
             $bonus = $this->tasks->deliveredOnTime($taskId) ? ON_TIME_BONUS_PERCENT : 0;
-            $this->tasks->complete($taskId, intdiv((int)$task['nagroda_xp'] * (100 + $bonus), 100), intdiv((int)$task['nagroda_waluta'] * (100 + $bonus), 100));
+            $xp = intdiv((int)$task['nagroda_xp'] * (100 + $bonus), 100);
+            $gold = intdiv((int)$task['nagroda_waluta'] * (100 + $bonus), 100);
+            $people = $this->tasks->assignedMembers($taskId);
+            $this->tasks->complete($taskId, $xp, $gold);
+            $this->notes->approved($taskId, (string)$task['tytul'], array_map('intval', array_column($people, 'id_uzytkownika')), $xp, $gold, $bonus);
             return $bonus;
         });
     }
@@ -122,6 +130,9 @@ final class TaskService
     {
         $task = $this->load($taskId);
         $this->access->master($uid, (int)$task['id_gildii']);
-        $this->db->transaction(fn () => $this->tasks->delete($taskId));
+        $this->db->transaction(function () use ($taskId) {
+            $this->tasks->delete($taskId);
+            $this->notes->forgetTask($taskId);
+        });
     }
 }

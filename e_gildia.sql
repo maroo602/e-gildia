@@ -20,6 +20,7 @@ CREATE TABLE `gildie` (
   `id_gildii` int(11) NOT NULL,
   `nazwa` varchar(100) NOT NULL,
   `opis` text DEFAULT NULL,
+  `kod_zaproszenia` varchar(12) NOT NULL,
   `avatar_gildii` varchar(50) DEFAULT 'shield',
   `tlo_szablonu` varchar(255) DEFAULT '',
   `data_utworzenia` timestamp NOT NULL DEFAULT current_timestamp()
@@ -109,7 +110,8 @@ ALTER TABLE `uzytkownicy`
   ADD UNIQUE KEY `email` (`email`);
 
 ALTER TABLE `gildie`
-  ADD PRIMARY KEY (`id_gildii`);
+  ADD PRIMARY KEY (`id_gildii`),
+  ADD UNIQUE KEY `kod_zaproszenia` (`kod_zaproszenia`);
 
 ALTER TABLE `czlonkowie_gildii`
   ADD PRIMARY KEY (`id_czlonka`),
@@ -219,6 +221,43 @@ CREATE TABLE `odznaki` (
   KEY `idx_odznaki_czlonek` (`id_czlonka`),
   CONSTRAINT `odznaki_ibfk_1` FOREIGN KEY (`id_czlonka`) REFERENCES `czlonkowie_gildii` (`id_czlonka`) ON DELETE CASCADE,
   CONSTRAINT `odznaki_ibfk_2` FOREIGN KEY (`id_sezonu`) REFERENCES `sezony` (`id_sezonu`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `proby_logowania` (
+  `id_proby` bigint(20) NOT NULL AUTO_INCREMENT,
+  `zakres` varchar(20) NOT NULL,
+  `klucz` varchar(100) NOT NULL,
+  `ip` varchar(45) NOT NULL,
+  `data` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_proby`),
+  KEY `idx_proby_klucz` (`zakres`,`klucz`,`ip`,`data`),
+  KEY `idx_proby_ip` (`zakres`,`ip`,`data`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `resety_hasel` (
+  `id_resetu` int(11) NOT NULL AUTO_INCREMENT,
+  `id_uzytkownika` int(11) NOT NULL,
+  `kod_hash` char(64) NOT NULL,
+  `wygasa` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_resetu`),
+  UNIQUE KEY `kod_hash` (`kod_hash`),
+  KEY `idx_reset_uzytkownik` (`id_uzytkownika`),
+  CONSTRAINT `resety_hasel_ibfk_1` FOREIGN KEY (`id_uzytkownika`) REFERENCES `uzytkownicy` (`id_uzytkownika`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `powiadomienia` (
+  `id_powiadomienia` int(11) NOT NULL AUTO_INCREMENT,
+  `id_uzytkownika` int(11) NOT NULL,
+  `typ` enum('PRZYPISANIE','ZATWIERDZENIE','TERMIN','SEZON','ODZNAKA') NOT NULL,
+  `tresc` varchar(255) NOT NULL,
+  `id_obiektu` int(11) NOT NULL DEFAULT 0,
+  `klucz` varchar(40) NOT NULL DEFAULT '',
+  `przeczytane` tinyint(1) NOT NULL DEFAULT 0,
+  `data` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_powiadomienia`),
+  UNIQUE KEY `uniq_powiadomienie` (`id_uzytkownika`,`typ`,`id_obiektu`,`klucz`),
+  KEY `idx_powiadomienia_uzytkownik` (`id_uzytkownika`,`przeczytane`),
+  CONSTRAINT `powiadomienia_ibfk_1` FOREIGN KEY (`id_uzytkownika`) REFERENCES `uzytkownicy` (`id_uzytkownika`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 COMMIT;

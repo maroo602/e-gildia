@@ -27,10 +27,14 @@ final class GuildController extends ApiController
         return $this->ok(['id_gildii' => $this->guilds->create($r->uid(), $r->text('nazwa', 100), $r->text('opis', 2000), $this->className($r))], 201);
     }
 
-    public function join(ApiRequest $r, int $id): JsonResponse
+    public function join(ApiRequest $r): JsonResponse
     {
-        $this->guilds->join($r->uid(), $id, $this->className($r));
-        return $this->ok([], 201);
+        return $this->ok(['id_gildii' => $this->guilds->joinByCode($r->uid(), $r->text('kod', 20), $this->className($r))], 201);
+    }
+
+    public function newCode(ApiRequest $r, int $id): JsonResponse
+    {
+        return $this->ok(['kod_zaproszenia' => $this->guilds->newCode($r->uid(), $id)]);
     }
 
     public function changeRole(ApiRequest $r, int $id): JsonResponse
