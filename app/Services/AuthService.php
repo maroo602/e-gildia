@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Exceptions\ApiException;
 use App\Repositories\UserRepository;
+use App\Support\Config;
 use App\Support\UserSession;
 use Illuminate\Database\QueryException;
 
@@ -21,13 +22,35 @@ final class AuthService
         strlen($pass) <= 72 || throw new ApiException('Hasło może mieć najwyżej 72 bajty.');
     }
 
+    private static function matches(string $stored, string $pass): bool
+    {
+        return preg_match('/^\$(2y|argon2id?)\$/', $stored) === 1 ? password_verify($pass, $stored) : hash_equals($stored, $pass);
+    }
+
+    public function testAccounts(): array
+    {
+        if (Config::get('konta_testowe') !== '1') {
+            return [];
+        }
+        $out = [];
+        foreach (TEST_ACCOUNTS as [$login, $pass, $label]) {
+            foreach ($this->users->findByIdentifier($login) as $u) {
+                if (self::matches((string)$u['haslo_hash'], $pass)) {
+                    $out[] = [$login, $pass, $label];
+                    break;
+                }
+            }
+        }
+        return $out;
+    }
+
     public function login(string $ident, string $pass): int
     {
         $this->limiter->guard('login', $ident, LOGIN_MAX_FAILS, LOGIN_MAX_FAILS_IP);
         foreach ($ident !== '' && $pass !== '' ? $this->users->findByIdentifier($ident) : [] as $u) {
             $stored = (string)$u['haslo_hash'];
             $isHash = preg_match('/^\$(2y|argon2id?)\$/', $stored) === 1;
-            if (!($isHash ? password_verify($pass, $stored) : hash_equals($stored, $pass))) {
+            if (!self::matches($stored, $pass)) {
                 continue;
             }
             if (!$isHash || password_needs_rehash($stored, PASSWORD_DEFAULT)) {

@@ -112,6 +112,12 @@ final class GuildRepository
         return (int)$this->db->one("SELECT COUNT(*) AS n FROM czlonkowie_gildii WHERE id_gildii = ? AND rola = 'MISTRZ_GRY'", 'i', [$guildId])['n'];
     }
 
+    public function successorMaster(int $guildId, int $exceptMemberId): ?int
+    {
+        $row = $this->db->one("SELECT id_czlonka FROM czlonkowie_gildii WHERE id_gildii = ? AND rola = 'MISTRZ_GRY' AND id_czlonka <> ? ORDER BY id_czlonka LIMIT 1", 'ii', [$guildId, $exceptMemberId]);
+        return $row === null ? null : (int)$row['id_czlonka'];
+    }
+
     public function setRole(int $memberId, string $role): void
     {
         $this->db->run('UPDATE czlonkowie_gildii SET rola = ? WHERE id_czlonka = ?', 'si', [$role, $memberId]);

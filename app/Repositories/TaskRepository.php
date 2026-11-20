@@ -105,6 +105,16 @@ final class TaskRepository
         $this->db->run('DELETE FROM zadania WHERE id_zadania = ?', 'i', [$taskId]);
     }
 
+    public function countAuthored(int $memberId): int
+    {
+        return (int)$this->db->one('SELECT COUNT(*) AS n FROM zadania WHERE utworzone_przez = ?', 'i', [$memberId])['n'];
+    }
+
+    public function reassignAuthor(int $fromMemberId, int $toMemberId): void
+    {
+        $this->db->run('UPDATE zadania SET utworzone_przez = ? WHERE utworzone_przez = ?', 'ii', [$toMemberId, $fromMemberId]);
+    }
+
     public function finishedBy(int $memberId): array
     {
         return $this->db->rows("SELECT z.termin, z.data_oddania, z.data_zakonczenia FROM przypisanie_zadan p JOIN zadania z ON z.id_zadania = p.id_zadania WHERE p.id_czlonka = ? AND z.status = 'ZAKONCZONE'", 'i', [$memberId]);

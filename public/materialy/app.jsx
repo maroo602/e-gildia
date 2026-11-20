@@ -1,5 +1,6 @@
-const { useState, useMemo, useEffect, useRef } = React;
+const { useState, useMemo, useEffect, useRef, useId } = React;
 
+const MAX_BACKOFF_STEPS = 3;
 const COLUMNS = [
   ['DO_ZROBIENIA', 'Do zrobienia'], ['W_TRAKCIE', 'W trakcie'], ['DO_WERYFIKACJI', 'Do weryfikacji'], ['ZAKONCZONE', 'Zakończone'],
 ];
@@ -69,15 +70,74 @@ function Bar({ t, pct }) {
   return <div className={`w-full h-2 rounded-sm ${t.dark ? 'bg-gray-700' : 'bg-gray-300'}`}><div className={`h-2 rounded-sm ${t.bar}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>;
 }
 
-function Modal({ title, onClose, t, children }) {
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function Modal({ title, onClose, t, children, dirty = false }) {
+  const titleId = useId();
+  const box = useRef(null);
+  const content = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const [confirming, setConfirming] = useState(false);
+  const confirmingRef = useRef(false);
+  confirmingRef.current = confirming;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+
+  const confirmBtn = useRef(null);
+  const lastFocus = useRef(null);
+  const requestClose = () => {
+    if (confirmingRef.current) setConfirming(false);
+    else if (dirtyRef.current) { lastFocus.current = document.activeElement; setConfirming(true); }
+    else closeRef.current();
+  };
+  const requestCloseRef = useRef(requestClose);
+  requestCloseRef.current = requestClose;
+
+  useEffect(() => {
+    if (confirming) confirmBtn.current?.focus();
+    else if (lastFocus.current) { const el = lastFocus.current; lastFocus.current = null; if (document.contains(el)) el.focus(); }
+  }, [confirming]);
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    const first = box.current.querySelector('[data-autofocus]') || content.current.querySelector('input:not([type=hidden]),textarea,select,button') || box.current;
+    first.focus();
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) { e.preventDefault(); requestCloseRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...box.current.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (!items.length) { e.preventDefault(); return; }
+      const [head, tail] = [items[0], items[items.length - 1]];
+      if (!box.current.contains(document.activeElement)) { e.preventDefault(); head.focus(); }
+      else if (e.shiftKey && document.activeElement === head) { e.preventDefault(); tail.focus(); }
+      else if (!e.shiftKey && document.activeElement === tail) { e.preventDefault(); head.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+    };
+  }, []);
+
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-      <div role="dialog" aria-modal="true" className={`border rounded-sm w-full max-w-lg p-5 space-y-3 ${t.card}`}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className={`border rounded-sm w-full max-w-lg p-5 space-y-3 outline-none ${t.card}`}>
         <div className="flex justify-between items-center">
-          <h3 className="font-bold text-lg">{title}</h3>
-          <button onClick={onClose} aria-label="Zamknij">✕</button>
+          <h3 id={titleId} className="font-bold text-lg">{title}</h3>
+          <button onClick={requestClose} aria-label="Zamknij">✕</button>
         </div>
-        {children}
+        {confirming && (
+          <div role="alertdialog" aria-label="Niezapisane zmiany" className={`border rounded-sm p-3 text-sm space-y-2 ${t.inset}`}>
+            <p>Masz niezapisane zmiany. Zamknąć okno bez zapisywania?</p>
+            <div className="flex justify-end gap-2">
+              <button type="button" ref={confirmBtn} onClick={() => setConfirming(false)} className={`${BTN} border`}>Wróć do edycji</button>
+              <button type="button" onClick={() => closeRef.current()} className={`${BTN} bg-red-600 text-white`}>Zamknij bez zapisu</button>
+            </div>
+          </div>
+        )}
+        <div ref={content} className="space-y-3">{children}</div>
       </div>
     </div>
   );
@@ -94,8 +154,6 @@ function Toasts({ items }) {
     </div>
   );
 }
-
-const TEST_ACCOUNTS = [['admin', 'admin123', 'Mistrz Gry'], ['czlonek1', 'gracz123', 'Gracz'], ['czlonek2', 'gracz123', 'Gracz']];
 
 function ResetForm({ t, onRequest, onSet, onDone, onBack }) {
   const [step, setStep] = useState(1);
@@ -139,7 +197,7 @@ function ResetForm({ t, onRequest, onSet, onDone, onBack }) {
   );
 }
 
-function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword }) {
+function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword, testAccounts = [] }) {
   const [mode, setMode] = useState('login');
   const [f, setF] = useState({ username: '', email: '', password: '', fantasy: FANTASY_CLASSES[0], scifi: SCIFI_CLASSES[0] });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -165,10 +223,10 @@ function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword }) {
           <button className={`w-full ${BTN} ${t.btn}`}>{login ? 'Zaloguj się' : 'Zarejestruj się'}</button>
           {login && <button type="button" onClick={() => setMode('reset')} className="block text-xs underline">Nie pamiętasz hasła?</button>}
           <p className={`md:hidden text-xs text-center ${t.muted}`}>e-Gildia · wersja {APP_VERSION}</p>
-          {login && (
+          {login && testAccounts.length > 0 && (
             <div className="text-xs pt-2 space-y-1">
               <div className="font-semibold">Konta testowe (kliknij):</div>
-              {TEST_ACCOUNTS.map(([l, p, r]) => (
+              {testAccounts.map(([l, p, r]) => (
                 <button type="button" key={l} onClick={() => setF({ ...f, email: l, password: p })} className="block underline">{l} / {p} ({r})</button>
               ))}
             </div>
@@ -276,6 +334,7 @@ function TaskModal({ t, task, members, initialAssignments, onClose, onSubmit, on
   } : { title: '', basic: '', ai: '', theme: 'FANTASY', xp: 100, gold: 50, termin: '', priorytet: 'SREDNI', assignments: [] });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [initial] = useState(() => JSON.stringify(f));
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const field = `${INPUT} ${t.field}`;
   const patchAssign = (i, p) => set('assignments', f.assignments.map((a, j) => (j === i ? { ...a, ...p } : a)));
@@ -288,9 +347,9 @@ function TaskModal({ t, task, members, initialAssignments, onClose, onSubmit, on
   };
 
   return (
-    <Modal title={task ? 'Edytuj zadanie' : 'Nowe zadanie'} onClose={onClose} t={t}>
+    <Modal title={task ? 'Edytuj zadanie' : 'Nowe zadanie'} onClose={onClose} t={t} dirty={JSON.stringify(f) !== initial}>
       <form onSubmit={(e) => { e.preventDefault(); onSubmit(f); }} className="space-y-3">
-        <input required placeholder="Tytuł zadania" value={f.title} onChange={(e) => set('title', e.target.value)} className={field} />
+        <input required data-autofocus placeholder="Tytuł zadania" value={f.title} onChange={(e) => set('title', e.target.value)} className={field} />
         <textarea rows={2} placeholder="Opis techniczny" value={f.basic} onChange={(e) => set('basic', e.target.value)} className={field} />
         {!task && (
           <div className={`p-2 border rounded-sm space-y-2 ${t.inset}`}>
@@ -538,6 +597,11 @@ function GuildTab({ t, themeKey, guilds, myGuildIds, currentGuildId, currentGuil
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState(false);
   const [sureCode, setSureCode] = useState(false);
+  const [sureLeave, setSureLeave] = useState(false);
+  const [sureRemove, setSureRemove] = useState(null);
+  const masters = members.filter((m) => m.rola === 'MISTRZ_GRY').length;
+  const soleMaster = (m) => m.rola === 'MISTRZ_GRY' && masters <= 1 && members.length > 1;
+  const cannotLeave = me ? soleMaster(me) : false;
   const copyCode = async () => {
     try { await navigator.clipboard.writeText(currentGuild.kod_zaproszenia); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) { }
   };
@@ -586,8 +650,11 @@ function GuildTab({ t, themeKey, guilds, myGuildIds, currentGuildId, currentGuil
               </div>
             )}
           </div>
-          {currentGuildId && <button onClick={() => on.leave(currentGuildId)} className="text-sm underline text-red-600">Opuść gildię</button>}
+          {currentGuildId && (sureLeave
+            ? <span className="text-sm">Stracisz tu punkty i złoto. <button onClick={() => { setSureLeave(false); on.leave(currentGuildId); }} className="underline text-red-600">Opuść</button> <button onClick={() => setSureLeave(false)} className="underline">Anuluj</button></span>
+            : <button onClick={() => setSureLeave(true)} disabled={cannotLeave} title={cannotLeave ? 'Jesteś ostatnim Mistrzem Gry' : undefined} className="text-sm underline text-red-600 disabled:opacity-40 disabled:no-underline">Opuść gildię</button>)}
         </div>
+        {cannotLeave && <p role="note" className={`text-sm ${t.muted}`}>Jesteś ostatnim Mistrzem Gry tej gildii. Nadaj rolę Mistrza Gry innemu członkowi, aby ją opuścić.</p>}
 
         {currentGuild && (
           <Section t={t} title={`Członkowie (${members.length})`}>
@@ -601,11 +668,13 @@ function GuildTab({ t, themeKey, guilds, myGuildIds, currentGuildId, currentGuil
                   </div>
                   {isGM ? (
                     <select aria-label={`Rola: ${m.user?.nazwa_uzytkownika}`} value={m.rola} onChange={(e) => on.role(m.id_czlonka, e.target.value)} className={`border rounded-sm ${t.field}`}>
-                      <option value="GRACZ">GRACZ</option><option value="MISTRZ_GRY">MISTRZ_GRY</option>
+                      <option value="GRACZ" disabled={soleMaster(m)}>GRACZ</option><option value="MISTRZ_GRY">MISTRZ_GRY</option>
                     </select>
                   ) : <span>{m.rola}</span>}
                   <Gold n={m.wirtualna_waluta} />
-                  {isGM && m.id_czlonka !== me?.id_czlonka && <button aria-label="Usuń członka" className="underline text-red-600" onClick={() => on.remove(m.id_czlonka)}>Usuń</button>}
+                  {isGM && m.id_czlonka !== me?.id_czlonka && (sureRemove === m.id_czlonka
+                    ? <span>Usunąć? <button onClick={() => { setSureRemove(null); on.remove(m.id_czlonka); }} className="underline text-red-600">Tak</button> <button onClick={() => setSureRemove(null)} className="underline">Nie</button></span>
+                    : <button aria-label={`Usuń członka ${m.user?.nazwa_uzytkownika}`} className="underline text-red-600" onClick={() => setSureRemove(m.id_czlonka)}>Usuń</button>)}
                 </li>
               ))}
             </ul>
@@ -941,17 +1010,20 @@ function App() {
   const [notes, setNotes] = useState(NO_NOTES);
   const [refreshing, setRefreshing] = useState(false);
   const [chosenClass, setChosenClass] = useState(`${FANTASY_CLASSES[0]} | ${SCIFI_CLASSES[0]}`);
+  const [testAccounts, setTestAccounts] = useState([]);
   const prevUnlocked = useRef(null);
   const toastId = useRef(0);
   const seenNote = useRef(null);
   const busyFetch = useRef(false);
+  const lastData = useRef(null);
+  const failures = useRef(0);
 
   const notify = (title, message = '', error = false) => {
     const id = ++toastId.current;
     setToasts((p) => [{ id, title, message, error }, ...p.slice(0, 2)]);
     setTimeout(() => setToasts((p) => p.filter((n) => n.id !== id)), 4000);
   };
-  const resetSession = () => { setUserId(null); setGuildId(null); setData(EMPTY); setGlobalTheme('DEFAULT'); setTab('kanban'); setModal(null); setAiDesc({}); setRank(null); setNotes(NO_NOTES); seenNote.current = null; };
+  const resetSession = () => { setUserId(null); setGuildId(null); setData(EMPTY); setGlobalTheme('DEFAULT'); setTab('kanban'); setModal(null); setAiDesc({}); setRank(null); setNotes(NO_NOTES); seenNote.current = null; lastData.current = null; };
 
   const api = async (method, path, body, errorTitle = 'Błąd', quiet = false) => {
     try {
@@ -970,6 +1042,8 @@ function App() {
   const fetchData = async (quiet = false) => {
     const res = await api('GET', 'dane', undefined, 'Błąd', quiet);
     if (!res?.success) return null;
+    const sig = JSON.stringify(res.data);
+    if (lastData.current?.sig === sig) return lastData.current.fixed;
     const incoming = res.data.powiadomienia || NO_NOTES;
     const top = incoming.lista.reduce((m, n) => Math.max(m, Number(n.id_powiadomienia)), 0);
     if (seenNote.current !== null) incoming.lista.filter((n) => !Number(n.przeczytane) && Number(n.id_powiadomienia) > seenNote.current).slice(0, 2).reverse().forEach((n) => notify('Powiadomienie', n.tresc));
@@ -979,6 +1053,7 @@ function App() {
     for (const [table, keys] of Object.entries(NUMERIC)) {
       fixed[table] = res.data[table].map((row) => { const o = { ...row }; keys.forEach((k) => { if (o[k] != null) o[k] = Number(o[k]); }); return o; });
     }
+    lastData.current = { sig, fixed };
     setData(fixed);
     return fixed;
   };
@@ -986,7 +1061,8 @@ function App() {
     if (busyFetch.current) return;
     busyFetch.current = true;
     if (manual) setRefreshing(true);
-    await fetchData(!manual);
+    const fresh = await fetchData(!manual);
+    failures.current = fresh ? 0 : Math.min(failures.current + 1, MAX_BACKOFF_STEPS);
     if (tab === 'ranking' || tab === 'profile') await fetchRanking();
     if (manual) setRefreshing(false);
     busyFetch.current = false;
@@ -1132,17 +1208,28 @@ function App() {
   const editing = modal?.type === 'task';
   useEffect(() => {
     if (!userId) return undefined;
-    const tick = () => { if (!document.hidden && !editing) refreshRef.current(false); };
-    const timer = setInterval(tick, REFRESH_SECONDS * 1000);
-    document.addEventListener('visibilitychange', tick);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+    let timer;
+    let stopped = false;
+    const schedule = () => { timer = setTimeout(loop, REFRESH_SECONDS * 1000 * 2 ** failures.current); };
+    const loop = async () => {
+      if (!document.hidden && !editing) await refreshRef.current(false);
+      if (!stopped) schedule();
+    };
+    const onVisible = () => { if (!document.hidden && !editing) { clearTimeout(timer); loop(); } };
+    schedule();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, [userId, editing]);
+
+  useEffect(() => {
+    if (!userId) api('GET', 'konta-testowe', undefined, 'Konta testowe', true).then((res) => setTestAccounts(res?.success ? res.konta : []));
+  }, [userId]);
 
   useEffect(() => {
     if (userId) api('GET', 'opisy').then((res) => res?.success && setAiDesc(res.opisy || {}));
   }, [userId]);
 
-  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} onRequestReset={requestReset} onSetPassword={setNewPassword} /></>;
+  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} onRequestReset={requestReset} onSetPassword={setNewPassword} testAccounts={testAccounts} /></>;
 
   return (
     <div className={`min-h-screen flex flex-col ${theme.page}`}>
@@ -1180,7 +1267,7 @@ function App() {
         <Modal title="Usunąć zadanie?" onClose={() => setModal(null)} t={theme}>
           <p className="text-sm">Zadanie „{modal.task.tytul}” zostanie usunięte razem z komentarzami. Nie da się tego cofnąć.</p>
           <div className="flex justify-end gap-2">
-            <button onClick={() => setModal(null)} className={`${BTN} border`}>Anuluj</button>
+            <button data-autofocus onClick={() => setModal(null)} className={`${BTN} border`}>Anuluj</button>
             <button onClick={deleteTask} className={`${BTN} bg-red-600 text-white`}>Usuń</button>
           </div>
         </Modal>

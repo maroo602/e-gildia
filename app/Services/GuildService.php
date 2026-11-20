@@ -6,12 +6,12 @@ namespace App\Services;
 
 use App\Exceptions\ApiException;
 use App\Repositories\GuildRepository;
+use App\Repositories\TaskRepository;
 use App\Support\Database;
-use Illuminate\Database\QueryException;
 
 final class GuildService
 {
-    public function __construct(private GuildRepository $guilds, private Database $db, private Access $access, private AttemptLimiter $limiter)
+    public function __construct(private GuildRepository $guilds, private TaskRepository $tasks, private Database $db, private Access $access, private AttemptLimiter $limiter)
     {
     }
 
@@ -64,7 +64,7 @@ final class GuildService
         $target = $this->guilds->memberById($memberId) ?? throw new ApiException('Nie znaleziono członka.', 404);
         $this->access->master($uid, (int)$target['id_gildii']);
         if ($role === 'GRACZ' && $target['rola'] === 'MISTRZ_GRY' && $this->guilds->countMasters((int)$target['id_gildii']) <= 1) {
-            throw new ApiException('Gildia musi mieć przynajmniej jednego Mistrza Gry.');
+            throw new ApiException('Gildia musi mieć przynajmniej jednego Mistrza Gry.', 409);
         }
         $this->guilds->setRole($memberId, $role);
     }
@@ -72,13 +72,29 @@ final class GuildService
     public function removeMember(int $uid, int $memberId): void
     {
         $target = $this->guilds->memberById($memberId) ?? throw new ApiException('Nie znaleziono członka.', 404);
-        if ((int)$target['id_uzytkownika'] !== $uid) {
-            $this->access->master($uid, (int)$target['id_gildii']);
+        $guildId = (int)$target['id_gildii'];
+        $self = (int)$target['id_uzytkownika'] === $uid;
+        if (!$self) {
+            $this->access->master($uid, $guildId);
         }
-        try {
-            $this->db->transaction(fn () => $this->guilds->removeMember($memberId));
-        } catch (QueryException $e) {
-            throw ($e->errorInfo[1] ?? 0) === 1451 ? new ApiException('Nie można usunąć członka, który utworzył zadania w tej gildii.', 409) : $e;
-        }
+        $this->db->transaction(function () use ($memberId, $guildId, $target, $self) {
+            $members = $this->guilds->countMembers($guildId);
+            $authored = $this->tasks->countAuthored($memberId);
+            if ($members <= 1) {
+                $authored === 0 || throw new ApiException('Jesteś jedynym członkiem gildii, która ma zadania — nie możesz jej opuścić.', 409);
+            } else {
+                if ($target['rola'] === 'MISTRZ_GRY' && $this->guilds->countMasters($guildId) <= 1) {
+                    throw new ApiException($self
+                        ? 'Jesteś ostatnim Mistrzem Gry — najpierw nadaj tę rolę innemu członkowi.'
+                        : 'Gildia musi mieć przynajmniej jednego Mistrza Gry.', 409);
+                }
+                if ($authored > 0) {
+                    $successor = $this->guilds->successorMaster($guildId, $memberId)
+                        ?? throw new ApiException('Brak innego Mistrza Gry, który mógłby przejąć zadania tego członka.', 409);
+                    $this->tasks->reassignAuthor($memberId, $successor);
+                }
+            }
+            $this->guilds->removeMember($memberId);
+        });
     }
 }

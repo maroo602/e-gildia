@@ -1,6 +1,6 @@
 # e-Gildia (Laravel)
 
-Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.2.0: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
+Aplikacja do zarządzania zadaniami zespołu z elementami RPG. Wersja 2.2.1: backend na frameworku **Laravel** (PHP 8.2+), baza MySQL, frontend React (CDN) bez zmian.
 
 ## Uruchomienie
 Potrzebne: PHP 8.2 lub nowszy (w XAMPP sprawdź `php -v`), Composer i MySQL.
@@ -12,7 +12,7 @@ Potrzebne: PHP 8.2 lub nowszy (w XAMPP sprawdź `php -v`), Composer i MySQL.
 5. Reset hasła: domyślnie (`MAIL_MODE=log` w `.env`) wiadomość z kodem zapisuje się do `storage/app/poczta.log.php` (otwórz plik w edytorze). Na serwerze z pocztą ustaw `MAIL_MODE=mail` i `MAIL_FROM=adres@twoja-domena.pl`.
 6. Opcjonalnie AI: wpisz klucz w `.env` jako `LLM_KEY=`. Bez klucza używane są szablony. Klucza nie wklejaj do kodu ani na czat.
 
-Konta testowe są na ekranie logowania.
+Konta testowe (opcjonalnie): zaimportuj `dane_testowe.sql` na pustą bazę, zaraz po `e_gildia.sql`. Konta: `admin` / `admin123` (Mistrz Gry), `czlonek1` i `czlonek2` / `gracz123`; kod zaproszenia gildii: `TEST-2345`. Ekran logowania podpowiada tylko te z nich, które istnieją w bazie i mają domyślne hasło. Nie importuj na serwerze publicznym i ustaw tam `EGILDIA_KONTA_TESTOWE=false` w `.env`.
 
 ## Architektura
 | Warstwa | Gdzie | Co robi |
@@ -36,6 +36,7 @@ Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie
 | Metoda | Zasób | Opis |
 |---|---|---|
 | POST / DELETE | `sesje` | logowanie / wylogowanie |
+| GET | `konta-testowe` | konta do podpowiedzi na ekranie logowania (tylko istniejące z domyślnym hasłem, bez logowania) |
 | POST | `uzytkownicy` | rejestracja |
 | PATCH | `profil` | zmiana klasy postaci |
 | PATCH | `konto` | zmiana nicku i e-maila (wymaga obecnego hasła) |
@@ -43,11 +44,11 @@ Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie
 | POST | `haslo/reset` | prośba o kod resetu hasła na e-mail (bez logowania) |
 | POST | `haslo/ustaw` | ustawienie nowego hasła kodem z wiadomości (bez logowania) |
 | POST | `powiadomienia/przeczytane` | oznaczenie powiadomienia (`{id}`) albo wszystkich jako przeczytane |
-| GET | `dane`, `opisy` | dane aplikacji (gildie użytkownika, powiadomienia), opisy sklepu |
+| GET | `dane`, `opisy` | dane aplikacji (gildie użytkownika, powiadomienia; `dane` z ETagiem i odpowiedzią 304), opisy sklepu |
 | POST | `gildie` | nowa gildia |
 | POST | `gildie/dolacz` | dołączenie do gildii kodem zaproszenia (`{kod, klasa_postaci}`) |
 | POST | `gildie/{id}/kod` | nowy kod zaproszenia (Mistrz Gry), stary przestaje działać |
-| PATCH / DELETE | `czlonkowie/{id}` | zmiana roli / usunięcie członka |
+| PATCH / DELETE | `czlonkowie/{id}` | zmiana roli / usunięcie członka lub opuszczenie gildii (ostatni Mistrz Gry nie może zmienić roli ani wyjść: 409) |
 | POST | `gildie/{id}/zadania` | nowe zadanie |
 | PATCH / DELETE | `zadania/{id}` | edycja / usunięcie zadania |
 | PATCH | `zadania/{id}/status` | zmiana statusu |
@@ -63,6 +64,12 @@ Laravel zastąpił własny kod: router, obsługę żądań i sesji, połączenie
 | POST | `gildie/{id}/zakupy` | zakup / założenie nagrody |
 | DELETE | `gildie/{id}/zakupy` | zdjęcie wszystkich nagród (ustawienia domyślne) |
 | POST | `gildie/{id}/fabula`, `gildie/{id}/opisy` | opis zadania od AI, odświeżenie opisów sklepu |
+
+## Zmiany w wersji 2.2.1
+- **Konta testowe działają od razu:** nowy plik `dane_testowe.sql` (import po `e_gildia.sql`, na pustej bazie) zakłada konta `admin` / `admin123` (Mistrz Gry), `czlonek1` i `czlonek2` / `gracz123`, gildię „Gildia Testowa” (kod `TEST-2345`), zadania w każdym statusie (także po terminie i w archiwum), komentarze, historię punktów oraz zakończony sezon z odznakami. Ekran logowania podpowiada tylko konta, które istnieją w bazie i mają jeszcze domyślne hasło (po zmianie hasła podpowiedź znika). Na serwerze publicznym wyłącz podpowiedź: `EGILDIA_KONTA_TESTOWE=false` w `.env`.
+- **Opuszczanie gildii:** gildia nie może zostać bez Mistrza Gry. Ostatni Mistrz Gry nie wyjdzie i nie zmieni sobie roli na gracza, dopóki ktoś inny nie przejmie roli (przycisk jest wyłączony z wyjaśnieniem, a serwer odrzuca takie żądanie kodem 409). Zadania wychodzącego członka przechodzą na innego Mistrza Gry, jego przypisania znikają. Jedyny członek gildii, która ma zadania, nie może jej opuścić. Błąd 409 ma teraz właściwy komunikat. „Opuść gildię” i „Usuń” członka pytają o potwierdzenie.
+- **Lżejsze odświeżanie:** `GET dane` zwraca ETag. Gdy nic się nie zmieniło, serwer odpowiada 304 bez treści, a aplikacja nie przerysowuje widoku. Po nieudanych odświeżeniach odstęp rośnie (60 s, 120 s, 240 s) i wraca do 30 s po pierwszym udanym.
+- **Okna dialogowe:** Escape zamyka okno, Tab krąży po jego elementach, po zamknięciu fokus wraca na przycisk, który je otworzył, a strona pod spodem się nie przewija. Formularz zadania z niezapisanymi zmianami pyta przed zamknięciem. Okno usuwania zaczyna od przycisku „Anuluj”.
 
 ## Zmiany w wersji 2.2.0
 - **Przenoszenie zadań bez myszki:** na karcie zadania jest lista „Przenieś do…”, więc tablicę da się obsłużyć na telefonie i z klawiatury (przeciąganie nadal działa). Gracz nie zobaczy kolumny „Zakończone” (zatwierdza ją tylko Mistrz Gry).

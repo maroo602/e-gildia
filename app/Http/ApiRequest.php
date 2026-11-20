@@ -23,6 +23,17 @@ class ApiRequest extends FormRequest
         return (int)session('uid');
     }
 
+    public function matchesEtag(string $etag): bool
+    {
+        foreach (explode(',', (string)$this->header('If-None-Match')) as $tag) {
+            $tag = (string)preg_replace(['/^W\//', '/-(gzip|br)"$/'], ['', '"'], trim($tag));
+            if ($tag === $etag || $tag === '*') {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function raw(string $key): mixed
     {
         return $this->json()->all()[$key] ?? null;

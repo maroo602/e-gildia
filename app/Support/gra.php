@@ -8,7 +8,7 @@ const TASK_PRIORITIES  = ['NISKI', 'SREDNI', 'WYSOKI', 'KRYTYCZNY'];
 const MAX_REWARD_VALUE = 100000;
 const ON_TIME_BONUS_PERCENT = 25;
 const COMMENT_MAX_LENGTH = 1000;
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.2.1';
 
 const SEASON_MIN_DAYS = 7;
 const SEASON_MAX_DAYS = 90;
@@ -28,6 +28,8 @@ const NOTIFICATIONS_LIMIT = 30;
 const DEADLINE_REMINDER_DAYS = 2;
 const REFRESH_SECONDS = 30;
 const SEASON_HISTORY_LIMIT = 12;
+
+const TEST_ACCOUNTS = [['admin', 'admin123', 'Mistrz Gry'], ['czlonek1', 'gracz123', 'Gracz'], ['czlonek2', 'gracz123', 'Gracz']];
 
 const FANTASY_CLASSES = ['Rycerz Kodu (Backend)', 'Mag Frontendu (UI)', 'Łowca Bugów (QA)', 'Paladyn Danych (DB)'];
 const SCIFI_CLASSES   = ['Pilot Serwera (Backend)', 'Inżynier Interfejsów (UI)', 'Łowca Błędów (QA)', 'Architekt Stacji (DB)'];
