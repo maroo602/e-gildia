@@ -24,7 +24,6 @@ Route::get('/', fn () => view('app', ['catalog' => RewardCatalog::toArray()]));
 Route::prefix('api')->middleware(RequireJson::class)->group(function () {
     Route::post('sesje', [AuthController::class, 'login']);
     Route::delete('sesje', [AuthController::class, 'logout']);
-    Route::get('konta-testowe', [AuthController::class, 'testAccounts']);
     Route::post('uzytkownicy', [AuthController::class, 'register']);
     Route::post('haslo/reset', [AccountController::class, 'requestReset']);
     Route::post('haslo/ustaw', [AccountController::class, 'resetPassword']);

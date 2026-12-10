@@ -22,11 +22,6 @@ final class AuthController extends ApiController
         return $this->ok(['id_uzytkownika' => $this->auth->login($r->text('identifier', 100), $r->secret('password'))]);
     }
 
-    public function testAccounts(): JsonResponse
-    {
-        return $this->ok(['konta' => $this->auth->testAccounts()]);
-    }
-
     public function register(ApiRequest $r): JsonResponse
     {
         return $this->ok(['id_uzytkownika' => $this->auth->register($r->text('username', 50), $r->text('email', 100), $r->secret('password'))], 201);

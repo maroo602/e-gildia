@@ -197,7 +197,7 @@ function ResetForm({ t, onRequest, onSet, onDone, onBack }) {
   );
 }
 
-function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword, testAccounts = [] }) {
+function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword }) {
   const [mode, setMode] = useState('login');
   const [f, setF] = useState({ username: '', email: '', password: '', fantasy: FANTASY_CLASSES[0], scifi: SCIFI_CLASSES[0] });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -223,14 +223,6 @@ function AuthScreen({ t, onSubmit, onRequestReset, onSetPassword, testAccounts =
           <button className={`w-full ${BTN} ${t.btn}`}>{login ? 'Zaloguj się' : 'Zarejestruj się'}</button>
           {login && <button type="button" onClick={() => setMode('reset')} className="block text-xs underline">Nie pamiętasz hasła?</button>}
           <p className={`md:hidden text-xs text-center ${t.muted}`}>e-Gildia · wersja {APP_VERSION}</p>
-          {login && testAccounts.length > 0 && (
-            <div className="text-xs pt-2 space-y-1">
-              <div className="font-semibold">Konta testowe (kliknij):</div>
-              {testAccounts.map(([l, p, r]) => (
-                <button type="button" key={l} onClick={() => setF({ ...f, email: l, password: p })} className="block underline">{l} / {p} ({r})</button>
-              ))}
-            </div>
-          )}
         </form>
         )}
         <aside className={`hidden md:flex flex-col items-center justify-center text-center gap-3 p-8 border-l ${t.inset}`}>
@@ -1010,7 +1002,6 @@ function App() {
   const [notes, setNotes] = useState(NO_NOTES);
   const [refreshing, setRefreshing] = useState(false);
   const [chosenClass, setChosenClass] = useState(`${FANTASY_CLASSES[0]} | ${SCIFI_CLASSES[0]}`);
-  const [testAccounts, setTestAccounts] = useState([]);
   const prevUnlocked = useRef(null);
   const toastId = useRef(0);
   const seenNote = useRef(null);
@@ -1222,14 +1213,10 @@ function App() {
   }, [userId, editing]);
 
   useEffect(() => {
-    if (!userId) api('GET', 'konta-testowe', undefined, 'Konta testowe', true).then((res) => setTestAccounts(res?.success ? res.konta : []));
-  }, [userId]);
-
-  useEffect(() => {
     if (userId) api('GET', 'opisy').then((res) => res?.success && setAiDesc(res.opisy || {}));
   }, [userId]);
 
-  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} onRequestReset={requestReset} onSetPassword={setNewPassword} testAccounts={testAccounts} /></>;
+  if (!userId) return <><Toasts items={toasts} /><AuthScreen t={theme} onSubmit={handleAuth} onRequestReset={requestReset} onSetPassword={setNewPassword} /></>;
 
   return (
     <div className={`min-h-screen flex flex-col ${theme.page}`}>

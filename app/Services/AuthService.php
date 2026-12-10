@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Exceptions\ApiException;
 use App\Repositories\UserRepository;
-use App\Support\Config;
 use App\Support\UserSession;
 use Illuminate\Database\QueryException;
 
@@ -25,23 +24,6 @@ final class AuthService
     private static function matches(string $stored, string $pass): bool
     {
         return preg_match('/^\$(2y|argon2id?)\$/', $stored) === 1 ? password_verify($pass, $stored) : hash_equals($stored, $pass);
-    }
-
-    public function testAccounts(): array
-    {
-        if (Config::get('konta_testowe') !== '1') {
-            return [];
-        }
-        $out = [];
-        foreach (TEST_ACCOUNTS as [$login, $pass, $label]) {
-            foreach ($this->users->findByIdentifier($login) as $u) {
-                if (self::matches((string)$u['haslo_hash'], $pass)) {
-                    $out[] = [$login, $pass, $label];
-                    break;
-                }
-            }
-        }
-        return $out;
     }
 
     public function login(string $ident, string $pass): int
