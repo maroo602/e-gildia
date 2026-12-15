@@ -1,4 +1,3 @@
-
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
@@ -107,7 +106,8 @@ DELIMITER ;
 
 ALTER TABLE `uzytkownicy`
   ADD PRIMARY KEY (`id_uzytkownika`),
-  ADD UNIQUE KEY `email` (`email`);
+  ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `nazwa_uzytkownika` (`nazwa_uzytkownika`);
 
 ALTER TABLE `gildie`
   ADD PRIMARY KEY (`id_gildii`),
@@ -115,6 +115,7 @@ ALTER TABLE `gildie`
 
 ALTER TABLE `czlonkowie_gildii`
   ADD PRIMARY KEY (`id_czlonka`),
+  ADD UNIQUE KEY `uniq_uzytkownik_gildia` (`id_uzytkownika`,`id_gildii`),
   ADD KEY `id_uzytkownika` (`id_uzytkownika`),
   ADD KEY `id_gildii` (`id_gildii`);
 

@@ -362,8 +362,8 @@ function TaskModal({ t, task, members, initialAssignments, onClose, onSubmit, on
               {PRIORITY_KEYS.map((p) => <option key={p} value={p}>{PRIORITIES[p]}</option>)}
             </select>
           </label>
-          <label className="text-xs">Nagroda XP<input type="number" min="0" value={f.xp} onChange={(e) => set('xp', e.target.value)} className={field} /></label>
-          <label className="text-xs">Nagroda złota<input type="number" min="0" value={f.gold} onChange={(e) => set('gold', e.target.value)} className={field} /></label>
+          <label className="text-xs">Nagroda XP<input type="number" min="0" max={MAX_REWARD_VALUE} value={f.xp} onChange={(e) => set('xp', e.target.value)} className={field} /></label>
+          <label className="text-xs">Nagroda złota<input type="number" min="0" max={MAX_REWARD_VALUE} value={f.gold} onChange={(e) => set('gold', e.target.value)} className={field} /></label>
         </div>
         {f.termin && <p className={`text-xs ${t.muted}`}>Oddanie do końca terminu daje +{ON_TIME_BONUS_PERCENT}% XP i złota.</p>}
         <div className="space-y-1">
@@ -431,9 +431,10 @@ function TaskCard({ task, assigns, membersById, me, isGM, t, comments, onOpen, o
   const done = task.status === 'ZAKONCZONE';
   const d = done ? null : daysLeft(task.termin);
   const finished = assigns.filter((a) => a.status_zad === 'ZAKONCZONE').length;
+  const canMove = !done && (isGM || assigns.some((a) => a.id_czlonka === me?.id_czlonka));
   return (
-    <div draggable={!done} onDragStart={onDragStart} onClick={(e) => { if (!e.target.closest('select, button')) onPickTheme(task.theme || 'DEFAULT'); }}
-      className={`p-3 border rounded-sm space-y-2 ${done ? '' : 'cursor-grab'} ${d !== null && d < 0 ? 'border-l-4 border-l-red-600' : ''} ${t.inset}`}>
+    <div draggable={canMove} onDragStart={onDragStart} onClick={(e) => { if (!e.target.closest('select, button')) onPickTheme(task.theme || 'DEFAULT'); }}
+      className={`p-3 border rounded-sm space-y-2 ${canMove ? 'cursor-grab' : ''} ${d !== null && d < 0 ? 'border-l-4 border-l-red-600' : ''} ${t.inset}`}>
       <div className="flex justify-between gap-2">
         <button onClick={() => onOpen(task.id_zadania)} className="font-semibold text-sm text-left underline">{task.tytul}</button>
         {isGM && (
@@ -466,7 +467,7 @@ function TaskCard({ task, assigns, membersById, me, isGM, t, comments, onOpen, o
           </div>
         );
       })}
-      {!done && (
+      {canMove && (
         <select aria-label={`Przenieś zadanie: ${task.tytul}`} value="" onChange={(e) => e.target.value && onMove(task.id_zadania, e.target.value)} className={`w-full text-xs border rounded-sm py-0.5 ${t.field}`}>
           <option value="">Przenieś do…</option>
           {COLUMNS.filter(([id]) => id !== task.status && (id !== 'ZAKONCZONE' || isGM)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -534,6 +535,7 @@ function KanbanBoard({ t, guild, tasksByStatus, archived, assignsByTask, members
         {active && <button onClick={() => setFlt(NO_FILTERS)} className="underline">Wyczyść filtry</button>}
         {active && <span className={`text-xs ${t.muted}`} role="status">{view === 'board' ? `Pokazano ${found} z ${total}` : `Pokazano ${archivedShown.length} z ${archived.length}`}</span>}
       </div>
+      {view === 'board' && <p className={`text-xs ${t.muted}`}>Zadanie trafia do „Do weryfikacji”, gdy wszyscy wykonawcy zakończą swoją część, a kończy je zatwierdzenie Mistrza Gry. Karty przenosi Mistrz Gry albo przypisana osoba.</p>}
       {view === 'archive' ? (
         <div className="grid md:grid-cols-3 gap-3">
           {archivedShown.length === 0 && <p className={`text-sm border rounded-sm p-3 ${t.card}`}>{archived.length === 0 ? 'Archiwum jest puste.' : 'Żadne zadanie nie pasuje do filtrów.'}</p>}
@@ -916,7 +918,8 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
             {sezon.opis && <p className={`italic ${t.muted}`}>{sezon.opis}</p>}
             {mine && first && mine.id_gildii !== first.id_gildii && <p>Twoja gildia jest na {mine.miejsce}. miejscu. Do lidera brakuje {(first.wynik - mine.wynik).toFixed(1)} pkt na członka.</p>}
             {mine && first && mine.id_gildii === first.id_gildii && <p>Twoja gildia prowadzi. Utrzymajcie przewagę do końca sezonu.</p>}
-            {sezon.moj && (sure
+            {!mine && myGuildIds.size > 0 && <p className={t.muted}>Twoja gildia nie liczy się w rankingach, bo ma mniej niż {nagrody.min_czlonkow} członków.</p>}
+            {canStart && (sure
               ? <p>Zakończyć sezon teraz? <button onClick={() => { setSure(false); onFinish(sezon.id_sezonu); }} className="underline text-red-600">Tak, zakończ</button> <button onClick={() => setSure(false)} className="underline">Anuluj</button></p>
               : <button onClick={() => setSure(true)} className="underline">Zakończ sezon wcześniej</button>)}
           </div>
@@ -931,10 +934,10 @@ function RankingTab({ t, rank, myGuildIds, myMemberIds, canStart, onStart, onFin
             <textarea rows={2} maxLength={400} placeholder="Opis sezonu (opcjonalnie, możesz go wygenerować na podstawie nazwy)" value={desc} onChange={(e) => setDesc(e.target.value)} className={`${INPUT} ${t.field} italic`} />
             {note && <p className={`text-xs ${t.muted}`}>{note}</p>}
           </form>
-        ) : <p className={`text-sm ${t.muted}`}>Brak aktywnego sezonu. Rozpocząć go może Mistrz Gry.</p>}
+        ) : <p className={`text-sm ${t.muted}`}>Brak aktywnego sezonu. Sezony rozpoczyna administrator aplikacji.</p>}
         <div className="text-sm">
           <button type="button" aria-expanded={rules} onClick={() => setRules(!rules)} className="underline">{rules ? 'Ukryj zasady punktacji' : 'Pokaż zasady punktacji'}</button>
-          {rules && <p className={`mt-2 ${t.muted}`}>Wynik gildii to punkty XP zdobyte przez jej członków w sezonie, podzielone przez liczbę członków, więc liczy się skuteczność zespołu, a nie jego wielkość. Na koniec 1. miejsce dostaje po {nagrody.miejsca[1]} złota dla każdego członka, 2. miejsce {nagrody.miejsca[2]}, 3. miejsce {nagrody.miejsca[3]}, a najlepszy gracz (MVP) {nagrody.mvp} złota. Każdy z nich dostaje też odznakę w profilu.</p>}
+          {rules && <p className={`mt-2 ${t.muted}`}>Wynik gildii to punkty XP zdobyte przez jej członków w sezonie, podzielone przez liczbę członków, więc liczy się skuteczność zespołu, a nie jego wielkość. W rankingach (gildii i graczy) liczą się tylko gildie, które mają co najmniej {nagrody.min_czlonkow} członków. Na koniec 1. miejsce dostaje po {nagrody.miejsca[1]} złota dla każdego członka, 2. miejsce {nagrody.miejsca[2]}, 3. miejsce {nagrody.miejsca[3]}, a najlepszy gracz (MVP) {nagrody.mvp} złota. Każdy z nich dostaje też odznakę w profilu.</p>}
         </div>
       </Section>
 
@@ -1088,7 +1091,6 @@ function App() {
   const myPlace = sortedMembers.findIndex((m) => m.id_czlonka === me?.id_czlonka);
   const rivalGap = myPlace > 0 ? sortedMembers[myPlace - 1].punkty_xp - me.punkty_xp : 0;
   const myMemberIds = new Set(data.czlonkowie_gildii.filter((m) => m.id_uzytkownika === userId).map((m) => m.id_czlonka));
-  const canStartSeason = data.czlonkowie_gildii.some((m) => m.id_uzytkownika === userId && m.rola === 'MISTRZ_GRY');
   const guildTasks = data.zadania.filter((x) => x.id_gildii === guildId);
   const group = (list, key) => list.reduce((map, x) => map.set(x[key], [...(map.get(x[key]) || []), x]), new Map());
   const assignsByTask = useMemo(() => group(data.przypisanie_zadan, 'id_zadania'), [data.przypisanie_zadan]);
@@ -1140,6 +1142,7 @@ function App() {
     if (task.status === 'ZAKONCZONE') return notify('Zadanie zamknięte', 'Zakończone zadanie można tylko zarchiwizować.', true);
     if (status !== 'ZAKONCZONE') return act('PATCH', `zadania/${id}/status`, { status });
     if (!isGM) return notify('Brak uprawnień', 'Tylko Mistrz Gry zatwierdza misję.', true);
+    if (task.status !== 'DO_WERYFIKACJI') return notify('Za wcześnie', 'Zatwierdzić można tylko zadanie z kolumny „Do weryfikacji”.', true);
     return act('POST', `zadania/${id}/zatwierdzenie`, {}, (r) => ['Misja ukończona!', r.bonus ? `Premia +${ON_TIME_BONUS_PERCENT}% za terminowość.` : 'XP i złoto rozdane.']);
   };
   const deleteTask = async () => {
@@ -1232,7 +1235,7 @@ function App() {
         {tab === 'kanban' && guildId && <KanbanBoard t={theme} guild={guild} tasksByStatus={tasksByStatus} archived={archived} assignsByTask={assignsByTask}
           membersById={membersById} me={me} isGM={isGM} commentsByTask={commentsByTask} handlers={handlers} />}
         {tab === 'guild' && <GuildTab t={theme} themeKey={theme.key} guilds={data.gildie} myGuildIds={myGuildIds} currentGuildId={guildId} currentGuild={guild} members={members} ranking={ranking} rivalGap={rivalGap} me={me} isGM={isGM} on={guildActions} />}
-        {tab === 'ranking' && <RankingTab t={theme} rank={rank} myGuildIds={myGuildIds} myMemberIds={myMemberIds} canStart={canStartSeason}
+        {tab === 'ranking' && <RankingTab t={theme} rank={rank} myGuildIds={myGuildIds} myMemberIds={myMemberIds} canStart={rank?.admin === true}
           onStart={(nazwa, opis, dni) => act('POST', 'sezony', { nazwa, opis, dni }, ['Sezon rozpoczęty', 'Powodzenia!'], fetchRanking)}
           onGenerate={(p) => api('POST', 'sezony/opis', p, 'Generator opisu')}
           onFinish={(id) => act('POST', `sezony/${id}/zakonczenie`, {}, ['Sezon zakończony', 'Nagrody zostały przyznane.'], fetchRanking)} />}

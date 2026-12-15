@@ -35,7 +35,7 @@ final class AccountService
         try {
             $this->users->updateProfile($uid, $name, $email);
         } catch (QueryException $e) {
-            throw ($e->errorInfo[1] ?? 0) === 1062 ? new ApiException('Ten email jest już zajęty.', 409) : $e;
+            throw AuthService::duplicate($e);
         }
         return ['id_uzytkownika' => $uid, 'nazwa_uzytkownika' => $name, 'email' => $email];
     }

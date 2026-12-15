@@ -65,7 +65,17 @@ final class TaskRepository
 
     public function setStatus(int $taskId, string $status): void
     {
-        $this->db->run("UPDATE zadania SET status = ?, data_oddania = IF(? = 'DO_WERYFIKACJI', COALESCE(data_oddania, NOW()), NULL) WHERE id_zadania = ?", 'ssi', [$status, $status, $taskId]);
+        $this->db->run("UPDATE zadania SET status = ?, data_oddania = IF(? = 'DO_WERYFIKACJI', COALESCE(data_oddania, NOW()), NULL) WHERE id_zadania = ? AND status <> 'ZAKONCZONE'", 'ssi', [$status, $status, $taskId]);
+    }
+
+    public function subtaskStatuses(int $taskId): array
+    {
+        return array_column($this->db->rows('SELECT status_zad FROM przypisanie_zadan WHERE id_zadania = ?', 'i', [$taskId]), 'status_zad');
+    }
+
+    public function reopenSubtasks(int $taskId): void
+    {
+        $this->db->run("UPDATE przypisanie_zadan SET status_zad = 'W_TRAKCIE' WHERE id_zadania = ? AND status_zad = 'ZAKONCZONE'", 'i', [$taskId]);
     }
 
     public function assignedMembers(int $taskId): array

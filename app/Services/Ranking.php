@@ -6,6 +6,11 @@ namespace App\Services;
 
 final class Ranking
 {
+    public static function qualifying(array $guilds, array $counts): array
+    {
+        return array_values(array_filter($guilds, static fn (array $g): bool => (int)($counts[(int)$g['id_gildii']] ?? 0) >= RANKING_MIN_MEMBERS));
+    }
+
     public static function guilds(array $guilds, array $points, array $counts): array
     {
         $rows = [];

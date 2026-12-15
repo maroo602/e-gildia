@@ -1,0 +1,4722 @@
+{
+  "id": "460a6f23-6b33-486e-9990-338c95e14bbe",
+  "version": "2.0",
+  "name": "e-Gildia",
+  "url": "http://localhost",
+  "urls": [
+    "http://localhost/"
+  ],
+  "tests": [
+    {
+      "id": "a1f877ca-23b3-419b-9391-aa9bd307aa45",
+      "name": "TU-01 Rejestracja i logowanie (WF-01, WF-02, WN-04)",
+      "commands": [
+        {
+          "id": "fd3d6cc1-6684-4541-a5ce-941dc3f3156c",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ea9fbdab-af1f-4487-9af8-b6afeaa7e9b7",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "3a4299d2-53be-431d-8b11-b7a12e0ee390",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "22a4e34a-44a2-4653-8600-1e2f7c7c6e50",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "d0a48a33-3cec-4c20-950b-552a0768b6a6",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "admin@example.com"
+        },
+        {
+          "id": "fa9dbe58-ff6b-4996-8541-ad9cc9c1a27f",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "ad2736d4-cc10-4176-9ae9-66cd57c1035a",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Klasa fantasy']",
+          "targets": [],
+          "value": "label=Mag Frontendu (UI)"
+        },
+        {
+          "id": "a7122c40-26eb-4472-97f6-00321fa793dd",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Klasa sci-fi']",
+          "targets": [],
+          "value": "label=Inżynier Interfejsów (UI)"
+        },
+        {
+          "id": "29882c92-c432-46e7-8128-2dfe446db381",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7dc35227-af0b-4598-a153-d763442c20d8",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "bfd640e6-26c2-4907-8e70-5f98ac421b41",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//button[normalize-space()='Wyloguj']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "26099fc2-9293-4558-9a34-226995214ded",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wyloguj']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "04426455-9216-4a92-91f1-e202a268f0f9",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "da95a281-54ed-42c4-a6af-bbdd682544ba",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "3eebcc23-2cb8-49ca-9da3-13f11ecca4a2",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "zle-haslo-1"
+        },
+        {
+          "id": "9c616af3-7ec5-404c-be51-7225a199f730",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "db1c5ef2-2e39-4c36-9e1b-899d18a540d8",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Nieprawidłowe dane logowania')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0f1fc120-8383-4a8d-b60a-402ef590c170",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "59303dd0-9840-4780-9963-69eefc8ddfea",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "2d0e4310-a36d-4a27-b434-d32896a6307d",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0db47729-37bb-430c-8d63-26e35f2ff265",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        }
+      ]
+    },
+    {
+      "id": "6e61e7d0-9187-4813-a921-849e3c8ec6bd",
+      "name": "TU-02 Założenie gildii i widok tablicy (WF-08, WF-17)",
+      "commands": [
+        {
+          "id": "35f875e0-c2cc-41b3-9bc1-718075481f4f",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "635b6e8c-8eed-44b5-ab9d-8a70b0d3240b",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "bff09a18-da19-436d-9c76-b20b5c74b1b3",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9453da1e-ad3a-49b1-bca0-6d63b18e1b0e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "781b90f3-0380-4575-a682-5c5423b15d02",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "mistrz@example.com"
+        },
+        {
+          "id": "9b7815d2-7dbc-4a58-a3d9-ea7fb605c169",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "c3add8dd-567e-4982-8e2c-0460c7cbadb7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b8b29b04-d7a9-480f-904e-2698f1bbd3ae",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "79fb418b-dbaa-4f39-80d5-8614abbff841",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2555d92c-ba27-44fe-b8f2-0a1ec368405e",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Załóż gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "69c75939-4772-4147-a79c-2f76dc6a1483",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa gildii']",
+          "targets": [],
+          "value": "Gildia Feniksa"
+        },
+        {
+          "id": "ad4e13cb-4583-4d2f-930f-1e7608904f1a",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Opis']",
+          "targets": [],
+          "value": "Zespół projektowy"
+        },
+        {
+          "id": "61fd4a1f-3069-4b61-94be-ef35f65e1451",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Utwórz gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "50763ef8-e98a-4a73-8889-4d4627aeaa14",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//header//span[contains(.,'Gildia Feniksa')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "d6bc6f3c-95d5-4acf-9747-565be9dfe090",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[contains(text(),'Kod zaproszenia')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9e9dbbd3-e7aa-48b1-9ee7-6bfc487fd22c",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "73d0604f-86d1-4a86-8ed9-c72345d3bbef",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e4ef6ab6-1c54-46ac-8bb2-81864aa89897",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'W trakcie')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ef85a004-4830-4fc0-9268-5ec2e3dc7f7d",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do weryfikacji')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f8531d17-2bec-4d91-b768-74956da5f12c",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Zakończone')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2e88deb5-3f1a-4010-87ce-5fec68d1e27d",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//header//span[contains(.,'Poziom:')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "be9c93ca-b498-4236-99cd-9d989110bc18",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//header//span[contains(.,'Złoto:')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "f88cc5ea-e6e1-408b-bde0-6b5cfcd95365",
+      "name": "TU-03 Dołączanie do gildii kodem zaproszenia (WF-09, WF-12)",
+      "commands": [
+        {
+          "id": "3c6cf32b-322e-485f-8771-886359677c80",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9068f5dd-0d4d-496d-a8fd-b7544e683d55",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "217edd39-8938-4e9f-a3e8-39d78a493e20",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "f19f8457-520a-4f3d-b7d9-cc4f4c012072",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "c40d632a-18e0-4075-94c9-523fabb40244",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "170562cd-3145-4908-b639-11c1decd2551",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "8c281cab-aa8c-46e5-a68e-f153d7690fbc",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7c73a6e8-42b5-4f21-ad60-277250a5999b",
+          "comment": "",
+          "command": "storeText",
+          "target": "xpath=//b[contains(@class,'font-mono')]",
+          "targets": [],
+          "value": "kod"
+        },
+        {
+          "id": "105e182e-7a06-4736-9941-939b4c51095a",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "79518444-5419-46cc-8e0a-321a62aa5559",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "a607770e-561c-46a5-8d68-463a0b6ab277",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "637d5c7a-838b-4ceb-ad73-8fcc0311f7e0",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "350346d0-c1f4-4d8a-ad82-707a9a293078",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "gracz@example.com"
+        },
+        {
+          "id": "241cfe64-0ce0-4f0e-a7e3-b8f427e48324",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "3705dade-ed1b-47d1-a75f-32e50e59a95f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3c5c6579-4176-473b-be18-f9f29f343286",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "daae2684-70f6-45c9-b521-09b8e85e9c29",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "45f68d48-4158-4568-857d-ba5c720d467c",
+          "comment": "",
+          "command": "type",
+          "target": "css=#kod-gildii",
+          "targets": [],
+          "value": "${kod}"
+        },
+        {
+          "id": "3e31a64a-f099-46c3-8ca6-5724a42df1e7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dołącz']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b55556f0-c6f1-43cc-9493-fd0ac39f6845",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//header//span[contains(.,'Gildia Feniksa')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7842e455-fd2f-42df-8062-705452622c25",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[contains(text(),'mistrz')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6197e0eb-901b-47ae-ba31-1e5de4807394",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[contains(text(),'gracz')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "f0dbb29d-065f-45e5-8be8-cfc3637ed3dd",
+      "name": "TU-04 Formularz zadania (WF-18, WF-19, WF-53)",
+      "commands": [
+        {
+          "id": "aa8ec0e6-5004-43ed-b8a1-adfdf3a53ee1",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "12f35ea6-d704-439a-a2be-6df92f6bb1ab",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "770cb72b-341d-4d12-9573-b0280a6394f1",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "a7c3907c-ef7a-405a-be62-d03392fdba46",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "2dc00d7f-ef7c-4f48-ad83-686dad13f885",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7cc588be-9b20-4fd4-ba64-7a7427b0de97",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "eedca564-191b-4eaa-8d77-32a7be788a50",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "90502484-401d-4132-b615-5dc4b1fa056e",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "48a054d3-2980-46e9-bcd7-fb05eac2d85d",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Przygotowanie prezentacji"
+        },
+        {
+          "id": "9aacabdd-26c0-40b3-8651-8cc62641b69c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Opis techniczny']",
+          "targets": [],
+          "value": "Slajdy na obronę"
+        },
+        {
+          "id": "f9418cdd-858d-4eb9-80fe-4ca3c114fb16",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=NISKI"
+        },
+        {
+          "id": "a64e1637-2634-4501-b615-0ca2d91c6857",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda XP')]//input",
+          "targets": [],
+          "value": "50"
+        },
+        {
+          "id": "050ddfd1-986a-4c9b-91d6-d3aed9e62cbd",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda złota')]//input",
+          "targets": [],
+          "value": "25"
+        },
+        {
+          "id": "92b18ea4-e734-40bb-87f2-a35dba250d34",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=SREDNI"
+        },
+        {
+          "id": "cf3cf52a-79ae-47c5-839c-6dd66131074d",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda XP')]//input",
+          "targets": [],
+          "value": "100"
+        },
+        {
+          "id": "6e3359e8-8d55-4512-a0e9-05aba37180f9",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda złota')]//input",
+          "targets": [],
+          "value": "50"
+        },
+        {
+          "id": "b0a6e105-a4d6-4f5a-acdb-a7245dfc3110",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=WYSOKI"
+        },
+        {
+          "id": "58766d54-518e-41c9-838e-79f9d22ee665",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda XP')]//input",
+          "targets": [],
+          "value": "150"
+        },
+        {
+          "id": "9c26c0d4-0b60-437f-b384-a55bb294594c",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda złota')]//input",
+          "targets": [],
+          "value": "75"
+        },
+        {
+          "id": "02a6acc1-8d18-42c2-ab37-37f80a16b88f",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=KRYTYCZNY"
+        },
+        {
+          "id": "4f0d6e45-f56e-4b6d-998a-8d0184c54adb",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda XP')]//input",
+          "targets": [],
+          "value": "250"
+        },
+        {
+          "id": "63db28bd-2264-4da7-b0f0-8ef992e047b2",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda złota')]//input",
+          "targets": [],
+          "value": "125"
+        },
+        {
+          "id": "8385b574-80ac-42c2-9ef2-4c2289048b0d",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=SREDNI"
+        },
+        {
+          "id": "e6e833f6-080b-4d22-8030-6afe6d355b76",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda XP')]//input",
+          "targets": [],
+          "value": "100"
+        },
+        {
+          "id": "e39c98e9-8b2f-4ba2-898e-151bdf0ea4a7",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[contains(.,'Nagroda złota')]//input",
+          "targets": [],
+          "value": "50"
+        },
+        {
+          "id": "122f1704-c1df-4f10-b9dc-dc17573215ea",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Klimat zadania']",
+          "targets": [],
+          "value": "value=FANTASY"
+        },
+        {
+          "id": "c759cc79-7fce-42da-8cb5-a3754db00042",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Generuj AI']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "515bb4a8-b2ce-4c0d-9295-3de29f885867",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='dialog']//*[contains(text(),'Opis wygenerowany przez AI.')]",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "35e39cd0-ece0-409c-b202-181e1ae92431",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ dodaj']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7bf12e80-f090-4d0e-a513-e2adb0594401",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Członek']",
+          "targets": [],
+          "value": "label=gracz"
+        },
+        {
+          "id": "7931b769-31c7-4e1c-93e2-0499486f9613",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Obowiązek']",
+          "targets": [],
+          "value": "Slajdy 1–10"
+        },
+        {
+          "id": "d484e732-3ccf-4f2c-a0eb-7b792c760617",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ecba77e2-ce9a-49da-bfe4-4aedb46e2493",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "2b4a797d-0c86-4b2e-8990-6b387724e2bd",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[normalize-space()='Przygotowanie prezentacji']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "bbc684b8-f6ff-4d37-ad54-327ac2bb42dc",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//b[normalize-space()='gracz']",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "e13cb422-35eb-45fc-9524-19b13f28be0a",
+      "name": "TU-05 Statusy zadania i zatwierdzenie (WF-22, WF-23, WF-24, WF-25)",
+      "commands": [
+        {
+          "id": "46bbdf0e-b407-4c6c-943f-ae3c825df68d",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0d4a9b22-17b5-4abc-8901-363c2c070352",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "c2b11e1f-ffbb-41e3-9803-cc4d8c399537",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "339cf9f1-7d6b-4740-809f-c8e075307d55",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "77b6979a-ead9-45de-8d51-379a1c221a4d",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "be89c430-315c-46d0-9ed3-247102c998df",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "d98f1c6e-b814-4e18-ab6d-3f8fa8468bee",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//select[@aria-label='Przenieś zadanie: Przygotowanie prezentacji']/option[@value='ZAKONCZONE']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1933eec4-4d24-4cf0-9486-e4549521dd02",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Przenieś zadanie: Przygotowanie prezentacji']",
+          "targets": [],
+          "value": "value=DO_WERYFIKACJI"
+        },
+        {
+          "id": "9cf786ea-d11f-49d7-8f93-ee724669ad9f",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'wszyscy wykonawcy zakończyli')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4a8f9857-212c-4c7f-a6f7-ecefda46d5bb",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[normalize-space()='Przygotowanie prezentacji']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5832d571-dd0a-43f3-9789-22b3051b3bdf",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Status: gracz']",
+          "targets": [],
+          "value": "value=ZAKONCZONE"
+        },
+        {
+          "id": "c944eb3c-6d4b-45e8-bc27-c794d4178670",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do weryfikacji')]//button[normalize-space()='Przygotowanie prezentacji']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "6a007da1-9080-4557-a587-c81ef2a818d0",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4e939d19-a348-4f0e-8a39-1e96c4325ad0",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "88a9d7c4-3a11-4a32-b524-d35e7fccb4b7",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "c57af930-449c-4d51-977e-63032b2a59a2",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "01f243e8-dabc-4889-8529-a949c92a0ca9",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b2ca947c-cd54-44f0-91a7-504f33ad2730",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "d75995c9-9df2-4da1-b566-1a93fad67402",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Przenieś zadanie: Przygotowanie prezentacji']",
+          "targets": [],
+          "value": "value=ZAKONCZONE"
+        },
+        {
+          "id": "7c86c489-10d3-4d82-9de6-20e33903a5b8",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Misja ukończona!')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "945d072b-e611-4fad-8db6-8e12d9484220",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Zakończone')]//button[normalize-space()='Przygotowanie prezentacji']",
+          "targets": [],
+          "value": "10000"
+        }
+      ]
+    },
+    {
+      "id": "45ece864-585c-467a-b34f-55494ba898f6",
+      "name": "TU-06 Nagroda, poziom i osiągnięcie (WF-07, WF-16, WF-31, WF-33, WF-35)",
+      "commands": [
+        {
+          "id": "49cd1b50-bba7-432d-afb9-633edc9010af",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "127a39a7-f64a-464b-858b-3501d5e7a4e6",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "8e01bef9-1007-434a-9434-abe4104a914d",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "f7fcf78f-4e89-45d3-bfa8-42c2f4376c0b",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "b51005f7-1e4c-413d-8f24-0977dd10f1ea",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "accfbe63-50a8-4861-b02f-9918928c79ee",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "0c8c1053-d881-445b-b85d-e2cf6a0251a1",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Poziom:')]//b",
+          "targets": [],
+          "value": "2"
+        },
+        {
+          "id": "f60c7c8e-112c-40f8-8daf-e9ef4d944a8d",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Złoto:')]//b",
+          "targets": [],
+          "value": "🪙 100"
+        },
+        {
+          "id": "b9d5205b-1257-473d-94d4-0912b0665a18",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Profil']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2ddf2384-6209-4b8c-9cf2-b8676140d6cc",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[contains(text(),'Pierwsza krew')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "26e35cc3-1698-4c51-bdef-d6d55b88a888",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[normalize-space()='100 XP']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4bce18f1-576f-48f2-8c8d-4b8062805336",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5cf6f708-82f8-439e-9b77-3bf662e34780",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//li[contains(.,'gracz: poziom 2, 100 XP')]",
+          "targets": [],
+          "value": "10000"
+        }
+      ]
+    },
+    {
+      "id": "d06187d8-39c3-4053-81cc-5ebf52b43f4e",
+      "name": "TU-07 Szczegóły zadania i komentarze (WF-27, WF-29, WF-30)",
+      "commands": [
+        {
+          "id": "c31f9ee3-ef47-4fe5-87de-9a84d4bf8ac9",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0634ff35-7002-4bf1-99e4-fc9d07404005",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "5236cf18-42d5-4cce-b05e-1df372dd1c34",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "a4b1206f-df45-4153-9a08-07088214a400",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "4fefc14c-5c4b-499d-a849-59b1597e4b7f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4b137bdb-a27e-4187-bbb3-bae2329629c3",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "a698257d-f2b0-4310-ab99-4a2bbae5e8c4",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ccb9386f-527a-4310-b67b-873b5abd6f24",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "597affe0-5a4e-42ed-8540-63f7a591cf5a",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Zadanie z opisem i komentarzami"
+        },
+        {
+          "id": "8843e704-a2cb-4e71-8fe2-5041b67ab171",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Opis techniczny']",
+          "targets": [],
+          "value": "Opis techniczny zadania"
+        },
+        {
+          "id": "9dddf9e0-32ce-4287-9117-df03644d9a63",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ dodaj']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "033c0b35-14a7-4b98-9b86-ea39cf8f9da6",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Członek']",
+          "targets": [],
+          "value": "label=gracz"
+        },
+        {
+          "id": "c58d1d7f-bea1-4f69-b732-8596538dcd9d",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Obowiązek']",
+          "targets": [],
+          "value": "Przygotowanie analizy"
+        },
+        {
+          "id": "4bc37754-9b2c-4ad8-9ac1-940b781230d0",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6e600912-3a8b-4867-87e5-7e42bdfece54",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "ef8948ec-1c4a-435b-8eea-f774a9fdae92",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Zadanie z opisem i komentarzami']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "dd3c5a58-8037-4313-be37-9660b770a39c",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9caff882-9d8e-49d5-b292-c2c188080aa2",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "dccd5024-b812-444a-a71d-44ae18abef10",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "5c08e594-5043-45ad-b17c-67b4d187bf45",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "e248711d-3f5f-4ff9-8faf-b2162f71df48",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "42530a55-d52b-404a-9cb0-e8f94846301b",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "aac6b4ab-c06a-4442-a638-aa639b15caa3",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zadanie z opisem i komentarzami']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f7fa387a-5d94-4310-a196-2a5d674dd29b",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "32382d72-f6fb-40a2-b519-566f2d0978bf",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[@role='dialog'][contains(.,'Opis techniczny zadania')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "580635d2-ab7b-4089-be15-6466679404b8",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[@role='dialog'][contains(.,'Przygotowanie analizy')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "dabd4a39-a49f-428d-ae06-26446f61142a",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Napisz komentarz…']",
+          "targets": [],
+          "value": "Pierwszy komentarz gracza"
+        },
+        {
+          "id": "96efe4e4-f6d3-45e5-98ea-e8732860e37b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wyślij']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "97f7cc41-83ed-4fa7-99b1-3e994c38204a",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='dialog']//*[contains(text(),'Pierwszy komentarz gracza')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "27d71d9d-337e-4666-ab17-80cd538d03a0",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=(//*[@role='dialog']//button[normalize-space()='Usuń'])[last()]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1d979ae8-5cdd-4c7a-940f-29983429901e",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "xpath=//*[@role='dialog']//*[contains(text(),'Pierwszy komentarz gracza')]",
+          "targets": [],
+          "value": "10000"
+        }
+      ]
+    },
+    {
+      "id": "353d31c5-2276-472e-b6fa-0de2cc8eed2b",
+      "name": "TU-08 Sortowanie, wyszukiwanie i filtry (WF-21, WF-28)",
+      "commands": [
+        {
+          "id": "4fbeffb5-15ea-4fb5-9b43-bbb4a4001e57",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "db74d5d7-88c8-44ef-bce9-e01c763cbaab",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "1a99915f-d57b-4da2-974c-0eec04f5bbe4",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "560cbdb9-bb92-418b-9280-9d003f0fe448",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "2a7fabb2-70f2-4ed9-96af-a0e1557fa1d6",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c69647ef-8fe1-4275-a066-9ad0bb2908eb",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "6e5b6c35-52f9-4ae8-b1a9-cc24a598f4a2",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "18a45176-81de-460e-999e-f5fddd3d5fe4",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "9449fc46-9ca4-4fc8-afcd-98469168f962",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Alfa niski"
+        },
+        {
+          "id": "114ee2f4-7bd1-4006-abd6-aca8da06385b",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=NISKI"
+        },
+        {
+          "id": "61490ac7-faf5-483a-aa97-35e255d1f672",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Klimat zadania']",
+          "targets": [],
+          "value": "value=BUSINESS"
+        },
+        {
+          "id": "6d8ad815-ff0f-4812-996d-62b02880ac69",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "864351d1-b5eb-4d4d-8bef-e9a65dab6db6",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "460f0974-108f-4a3c-b565-a33187bf6176",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Alfa niski']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "19e9f84e-7f2d-4147-96ec-7f64ea9f8719",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b1f68ccc-aa96-42dd-b738-d8790d478396",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "8b9bd5f9-32a7-44c6-b838-b3099577aafa",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Beta krytyczny"
+        },
+        {
+          "id": "dcc97eef-eb83-4745-8b7e-f72c5c804d14",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=KRYTYCZNY"
+        },
+        {
+          "id": "1d141b4c-12ba-443e-bc4f-e94e6536a7ad",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Klimat zadania']",
+          "targets": [],
+          "value": "value=FANTASY"
+        },
+        {
+          "id": "f043a89e-f039-44a0-9ac3-d13c5edc9eb6",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ef9bacf4-53a1-4db4-b394-73f7936256f6",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1dc1dfa6-35e9-4c00-981c-7e8e6bb217cf",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Beta krytyczny']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "ab1c37e7-383a-4449-b6e6-5d9b3bcfa035",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f5f3effa-dd7a-44f9-aeb4-cd5e30f8199a",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "fed6bef3-9e49-4e72-8613-c33febf829de",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Gamma wysoki"
+        },
+        {
+          "id": "b017c10e-1b2e-4e59-80b4-8ce8ee4de4ba",
+          "comment": "",
+          "command": "select",
+          "target": "xpath=//label[contains(.,'Priorytet')]//select",
+          "targets": [],
+          "value": "value=WYSOKI"
+        },
+        {
+          "id": "7a515b0a-3f72-45c6-842e-25545d41430b",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Klimat zadania']",
+          "targets": [],
+          "value": "value=SCIFI"
+        },
+        {
+          "id": "e2a0045f-b212-45c5-86dc-e65738d68bd7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "096ade6b-c914-45d6-920d-6f7e21c72bad",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "9565d7ac-1657-41db-a27d-da6ef180b8ed",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Gamma wysoki']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "30fa087f-44a0-49da-8d2b-0247848feeed",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=(//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[contains(@class,'font-semibold')])[1]",
+          "targets": [],
+          "value": "Beta krytyczny"
+        },
+        {
+          "id": "c461dc38-ba0a-4bbc-86d9-050912fbc112",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=(//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[contains(@class,'font-semibold')])[2]",
+          "targets": [],
+          "value": "Gamma wysoki"
+        },
+        {
+          "id": "eaf35dc2-d009-4999-9d4d-22edeb0265ce",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=(//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[contains(@class,'font-semibold')])[last()]",
+          "targets": [],
+          "value": "Alfa niski"
+        },
+        {
+          "id": "795c24c9-9b95-479a-989d-6551fb3549bf",
+          "comment": "",
+          "command": "type",
+          "target": "css=[aria-label='Szukaj zadań']",
+          "targets": [],
+          "value": "Gamma"
+        },
+        {
+          "id": "6d9ec0a5-f423-4583-bd90-36b396a8f846",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[contains(text(),'Pokazano 1 z')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c08a1c10-bc2b-409e-ba88-0ca081333ea5",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[normalize-space()='Beta krytyczny']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "85a1c7f0-03ed-472e-8b41-e9bf1df26310",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wyczyść filtry']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b1249da0-65c1-4897-960c-0935ae982c91",
+          "comment": "",
+          "command": "select",
+          "target": "css=[aria-label='Filtr: priorytet']",
+          "targets": [],
+          "value": "value=KRYTYCZNY"
+        },
+        {
+          "id": "7bf76534-51d7-4b39-b740-7ff134dc10d4",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[normalize-space()='Beta krytyczny']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "dd603a9a-3b4a-45fe-9945-2fe26c1b1f24",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[normalize-space()='Alfa niski']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "75b748a5-0fcf-4188-b0a2-3098113221b1",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wyczyść filtry']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c6fb4918-bffe-4372-af95-495a52c87265",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]//button[normalize-space()='Alfa niski']",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "415e2f9c-c9b3-40df-8467-0aeabec18abe",
+      "name": "TU-09 Motywy graficzne i klasy postaci (WF-36, WF-37, WF-38)",
+      "commands": [
+        {
+          "id": "c4cc00de-63a7-45c4-8625-77464d922366",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "beef2ecd-c498-43d7-b09a-de861bc557e1",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "a80861bb-0f01-42ca-92c5-60ab3214db4c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "33493c6c-a1bd-4c33-b62f-a771e3bbec56",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "84a06bb4-1626-4db8-a981-851c493899ec",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "291c30e1-e15c-4cc7-98f7-d6d0569d9a8c",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "cf25b3b0-93d0-4e88-83c3-fe0d18cbb65e",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Beta krytyczny']/ancestor::div[@draggable][1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "52280b4f-c92e-4dac-bc09-045715d8dd70",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=header img[src$='logo-fantasy.svg']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "9d2ab45c-aa2d-4568-8880-aacd0ea5fcc0",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Klasa:')]//b",
+          "targets": [],
+          "value": "Rycerz Kodu (Backend)"
+        },
+        {
+          "id": "2a53e9b9-2e1e-4ba3-b0aa-1bfe25c216f0",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Gamma wysoki']/ancestor::div[@draggable][1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8afdfc32-f9b3-4d9d-a46e-13c42207e638",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=header img[src$='logo-scifi.svg']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "71b83d84-d5fb-4a80-8ecc-8207fc3a78ec",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Klasa:')]//b",
+          "targets": [],
+          "value": "Pilot Serwera (Backend)"
+        },
+        {
+          "id": "9a445fe3-33b0-41df-a0ae-06ada7016e2d",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Alfa niski']/ancestor::div[@draggable][1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c1e23919-248a-41ae-a711-c1abd3f2acdb",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=header img[src$='logo-business.svg']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "9a905bf7-939c-416e-81cc-2dbd8eca4c2f",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Klasa:')]//b",
+          "targets": [],
+          "value": "Programista backend"
+        }
+      ]
+    },
+    {
+      "id": "d7f1ad99-1699-4add-800d-dfe52343efc6",
+      "name": "TU-10 Sklep: zakup i zdjęcie nagród (WF-39, WF-40, WF-41, WF-42, WF-43)",
+      "commands": [
+        {
+          "id": "785d1523-630a-4817-b1e6-9c9b3c28514d",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5088e814-3e75-4d01-bff3-a0da9a95926d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "6f6428cf-01bc-4f2a-a207-6636c3d5eb0e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "f3534548-9dd0-4dd4-9004-634fd4ccc4b9",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "3c555dfc-c6ee-4ff9-a480-117ad6e79113",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6103d038-a61d-4550-b1a8-698aebb30099",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "cf2569f1-23fe-45d5-9969-a2a68e266254",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Sklep']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ee024b21-1aa9-4e4f-893e-cccd9d7a8001",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h1[normalize-space()='Sklep']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "77e8f147-e205-472a-8afc-dc8b296f7c53",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//li//button[normalize-space()='Zablokowane']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "39eed5a0-1596-4d19-9b96-6c2607164f4b",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Złoto:')]//b",
+          "targets": [],
+          "value": "🪙 100"
+        },
+        {
+          "id": "a9231319-a4a6-4d4f-85c2-2ce7daf0c7b6",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=(//li//button[normalize-space()='Kup i załóż'])[1]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "66cf1037-b5c7-475a-8f08-8b6869a75d23",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Kupiono i założono')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7fcd63e5-2d24-4da5-80ec-fb1ff21147ea",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//li//button[normalize-space()='Założone']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "111e183c-9a9b-4a32-b821-56062bf4d486",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Złoto:')]//b",
+          "targets": [],
+          "value": "🪙 60"
+        },
+        {
+          "id": "da6b1dc2-e759-4838-81f4-fc3a86a38a74",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Przywróć ustawienia domyślne']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6b6bbd72-5765-45aa-9208-86174f8ba59b",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//li//button[normalize-space()='Załóż']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "3c26db08-6e37-4dfa-9afc-402805e8e1c1",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//li//button[normalize-space()='Założone']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c4a077a6-15f6-4ffa-bded-85bba8a313df",
+          "comment": "",
+          "command": "assertText",
+          "target": "xpath=//header//span[contains(.,'Złoto:')]//b",
+          "targets": [],
+          "value": "🪙 60"
+        }
+      ]
+    },
+    {
+      "id": "9663e8c2-8990-4954-8c3b-b17c246f0726",
+      "name": "TU-11 Sezon rankingu (WF-44, WF-45, WF-46)",
+      "commands": [
+        {
+          "id": "8facdca5-d164-4ba1-a8cb-3b5f7d5e209a",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3c82e527-11ac-45c8-bc90-d95083ca4ad3",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "eceda9c1-2cdb-410d-aa2a-35b9ea4a7712",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "2c770475-ab5d-44ac-b218-54e409a7f44f",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "111477bf-52c6-4523-add0-4a61006ca648",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9ec124cc-8726-4b65-a05f-d82efb981fa0",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "2e8a8696-85b4-46fb-bb73-82922915696a",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Ranking']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "896ee258-13ae-4de0-8c15-06a9b45d4fff",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h1[normalize-space()='Ranking']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "8f1e23f6-b962-4aca-89c8-32c742dc0691",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='np. Sezon jesienny']",
+          "targets": [],
+          "value": "Sezon testowy"
+        },
+        {
+          "id": "3a5e6fc6-03b4-409d-97e3-3f6191b2e559",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[contains(.,'Dni')]//input",
+          "targets": [],
+          "value": "14"
+        },
+        {
+          "id": "2bd63e24-da7d-4b98-a5bc-0c74217a4350",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rozpocznij sezon']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d1da4d7a-c981-4fac-8c27-90ca74e7b36d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Sezon rozpoczęty')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "578d6038-dc36-46bb-aaa3-cac3e0f962de",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Zakończ sezon wcześniej']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "70426089-5cbc-4a82-ad6a-7faae1a3100d",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[contains(text(),'Sezon testowy')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "12470642-06c0-486c-8126-f153d4e5999b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zakończ sezon wcześniej']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "970de285-3dd0-4203-b95f-2bc126da6e91",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Tak, zakończ']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cfc66305-e2dd-406a-9f7d-50df953cb294",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Sezon zakończony')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "57d95da9-35f5-4084-a1d5-3c0b603f5fb6",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d10c38d4-eb98-4407-8f52-bbd3c8698a16",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "82676edd-38b7-49ea-9690-34152c9aa6c0",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "9caf070d-25dc-458c-8b17-a23ff460a12e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "0fb74cdd-3da1-4206-8aeb-8058e05c81b7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0ac3a6de-1153-490e-8759-deb7daafd0b9",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "1fb86b6b-965d-4e96-a415-e009a57bbb0b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Ranking']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ab43d8f1-fe5d-40e5-b857-2c7f919cd84f",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h1[normalize-space()='Ranking']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c4142a3a-5b99-4fd6-a2cb-367feaf7054f",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//button[normalize-space()='Rozpocznij sezon']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "498add84-732d-4fed-8fa9-b793e4c7da14",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[contains(text(),'Sezony rozpoczyna administrator')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "379915d0-9c6f-464e-8c3d-cb2370e15609",
+      "name": "TU-12 Powiadomienia (WF-51, WF-52)",
+      "commands": [
+        {
+          "id": "45cf6869-fc2a-4f83-8bb6-ddac2d887046",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b36affb7-9298-4018-bf56-f72f3e5d10e6",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "52bcf033-7b98-44f9-9b5e-dd3acd150917",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "gracz"
+        },
+        {
+          "id": "77e278f6-2b40-43d8-93a1-204d42b83a8c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "27f486fe-a4c5-4308-b23f-566b78c5ebc2",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f19618a9-1477-4c54-8fa5-a8ddc06190bc",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "895d2fa6-25fe-484b-a170-c48b95811f46",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=button[aria-label*='nowych']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c8bfd812-1b91-4a12-bbe6-5e59af0653d4",
+          "comment": "",
+          "command": "click",
+          "target": "css=button[aria-label^='Powiadomienia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cd097b82-6ee1-4c80-a87d-75b81f696637",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog'][aria-label='Powiadomienia']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "19a3be51-5abf-4e90-b237-e1091105df21",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[@role='dialog'][@aria-label='Powiadomienia'][contains(.,'Przygotowanie prezentacji')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6adf4e6c-a8c3-4881-b53f-e18edd332514",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Oznacz wszystkie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "aa86ea17-8887-436d-9862-c198ec5c780c",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=button[aria-label*='nowych']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c428812a-427f-41f5-81ea-9d58ab7ded83",
+          "comment": "",
+          "command": "sendKeys",
+          "target": "css=body",
+          "targets": [],
+          "value": "${KEY_ESCAPE}"
+        },
+        {
+          "id": "02ac6a77-aa41-473a-8933-5865a60a8867",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog'][aria-label='Powiadomienia']",
+          "targets": [],
+          "value": "5000"
+        }
+      ]
+    },
+    {
+      "id": "8be378ee-6885-4bdf-b22d-7a174eec14f7",
+      "name": "TU-13 Układ responsywny (WN-11)",
+      "commands": [
+        {
+          "id": "8882f9b5-a555-4c14-9210-2650b4fbe5a2",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a5156929-045a-44c2-be48-464412f25bc7",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "955dec52-89cb-4dc8-898a-3be9e282d853",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "1874ca6e-cd3f-4a5a-9395-31c640a6b271",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "74df8879-e8a1-446a-aa18-df1bf6b7655b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b12fced0-2ab9-4042-bb92-e42b4d5bc856",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "01c30985-4924-4fa7-a11e-dff78872d024",
+          "comment": "",
+          "command": "setWindowSize",
+          "target": "600x844",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c5610d41-a331-4ca1-b796-58808bb70ef1",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do zrobienia')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "405cb739-7719-4296-9a60-0958adf20ef8",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'W trakcie')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0db4cb67-4a8c-4ac2-b902-f45a21314979",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Do weryfikacji')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c2347d84-808d-421d-8eca-785ce7cd24e1",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//div[contains(@class,'min-h-[50vh]')][starts-with(normalize-space(.),'Zakończone')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "891d25a8-f24b-4441-b681-db4e1785de1f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c5d7f7bd-e780-4a6b-92a3-fdfe7d1ef8bb",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h2[normalize-space()='Gildie']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "d65323a7-ea32-4ba3-b029-84d8022ec3c7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Ranking']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "37c3657b-271d-4185-b6f5-db37f5ad3a69",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h1[normalize-space()='Ranking']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "75ef7e03-eba6-435c-8940-d660319e8d2c",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Sklep']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7e22e5f0-8689-4d4d-bc78-14fbbae14591",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h1[normalize-space()='Sklep']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0f5dffa8-c9a0-4c80-af52-bca543e51f9c",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Profil']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40781768-a6b3-4b08-a417-82175e1db4ac",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h3[normalize-space()='Nick i e-mail']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "d5dd6ec7-5c69-405d-a1b1-e581101bbe24",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4ed71fdf-bcfb-4ef8-b704-3eab868b3dec",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8fcb980a-ed77-4bf9-b4e1-841926137781",
+          "comment": "",
+          "command": "setWindowSize",
+          "target": "1366x860",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "002a02e2-7d5d-484b-bc4d-0b343f938aad",
+      "name": "TU-14 Okno modalne: Escape i niezapisane zmiany (WN-10)",
+      "commands": [
+        {
+          "id": "b7f5a98d-1f73-4a3b-b5dd-d1a3b76f20c6",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4275ab7b-f086-4dcc-ad2c-0ba2bba4f5d4",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "1e1f4010-597a-4369-972b-3e318b463295",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "6722f453-27e3-4763-8a1b-77d68206a08c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "32568bc9-cb1f-4b7a-9e75-a475055235a2",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3338f8e1-5400-46f1-a49e-e6d2802bda2d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "563838e0-bebc-43c7-970c-d4b7ec373e7d",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "78d0f226-5104-40b9-a1d8-6091946c7587",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog'][aria-modal='true']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7be2cc72-0c18-41e0-8963-ffb472cb007c",
+          "comment": "",
+          "command": "sendKeys",
+          "target": "css=:focus",
+          "targets": [],
+          "value": "${KEY_ESCAPE}"
+        },
+        {
+          "id": "dad0b58a-3890-43db-b909-520907c66761",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "32718cac-84c9-421f-b24b-99ee0da0e449",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7b8789ac-4839-482c-8171-eaa1ee14df1d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0edbe619-b010-42c2-ad0b-e47849303616",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Niezapisane"
+        },
+        {
+          "id": "f27ef91e-92de-4f7c-98a2-9863051fda40",
+          "comment": "",
+          "command": "sendKeys",
+          "target": "css=:focus",
+          "targets": [],
+          "value": "${KEY_ESCAPE}"
+        },
+        {
+          "id": "f4371171-9e83-4ac6-a879-e69a57ccccff",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='alertdialog']",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "6e803555-385d-4fff-8bec-6e8905bb9d6b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wróć do edycji']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "312a18b9-1dd9-458f-8ef5-e1004208c5b0",
+          "comment": "",
+          "command": "assertValue",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Niezapisane"
+        },
+        {
+          "id": "738875a7-a02e-433c-bd20-a9117f8200a3",
+          "comment": "",
+          "command": "sendKeys",
+          "target": "css=:focus",
+          "targets": [],
+          "value": "${KEY_ESCAPE}"
+        },
+        {
+          "id": "088c6796-ec2a-4949-bc1f-d0608db20b43",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zamknij bez zapisu']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a40d8163-155e-4ed2-bdaf-cb3217cc97af",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "fd16b564-92f0-4403-be1d-94924aa5df6a",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//button[normalize-space()='Niezapisane']",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "e92aa133-73a0-47c2-ac69-8800dadecae2",
+      "name": "TD-01 Rejestracja: pola wymagane, format e-maila, długość hasła (WF-01, WN-04)",
+      "commands": [
+        {
+          "id": "ec6510b4-76ef-42dd-8b31-b4336fbbffa6",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e81d286c-acb9-4d69-8b3c-2174af697623",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "63392e1b-78a2-4510-8e6b-0e3994e8c6f3",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b23d6300-6847-4a1e-af85-eef53c66659d",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9b5cb290-fc07-4791-ab35-a360a17aa367",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='Nazwa użytkownika']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0232c3ca-306a-43a4-8e1f-2b79ae2c62fc",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='E-mail']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3d5928f5-df7c-435f-b022-381fe0012e96",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder^='Hasło']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ffd4598a-ec83-4c72-852f-105551d60419",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "fec15ebf-13f3-4f31-adb8-0569d5076f24",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "jan"
+        },
+        {
+          "id": "88d7eb75-74d2-48f1-bf24-208be8f4b484",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "bez-malpy"
+        },
+        {
+          "id": "a413ab14-fbb5-4323-8e21-1b3df514e58e",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='E-mail']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c410a796-8dd8-48c5-b938-7bf0717df76e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "jan@przyklad.pl"
+        },
+        {
+          "id": "ead699f9-50c8-42b3-9734-2b4c012ace24",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='E-mail']:valid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "61b64a44-aafe-46f5-8d15-4c8ce9623578",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Krotk7!"
+        },
+        {
+          "id": "ec862301-413e-49a4-9fc7-99c5b764dc7f",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder^='Hasło']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "882ff3e3-ff14-4ad2-8a13-aa0f36441465",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo123"
+        },
+        {
+          "id": "044a7b45-c23d-4187-8b1a-ada6f40409ce",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder^='Hasło']:valid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "eef85185-ee1a-4320-aea5-8a0a9367bc4c",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "1ce6914f-2c71-4762-ab65-1961bb670d51",
+      "name": "TD-02 Rejestracja: odpowiedzi serwera na błędne i graniczne dane (WF-01, WN-04, WN-07)",
+      "commands": [
+        {
+          "id": "fec401d0-d6a3-4e73-ac60-41458a84b6a1",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c4f0ca6b-84c8-4e57-96f5-043710029704",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "f1a01383-4b6a-4c33-b030-bdbf35320def",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e525f2f0-ffa8-470f-abb0-a160c8293dac",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "86a34a5b-9db3-417f-9596-1062796c56ad",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "inny@example.com"
+        },
+        {
+          "id": "0a76aa10-a70c-4dc9-9af0-2322d38cb2c5",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "8b8e7da5-6b4c-4e8e-9883-da9bcce091d2",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "01201f3e-9e21-4850-930c-8ec97d787728",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Ta nazwa użytkownika jest już zajęta.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7c2b0849-2c99-4a6e-be26-8f4cf431581c",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9b7a41ab-a9e5-4628-9b3e-9ed2568bcb32",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "td2_nowy"
+        },
+        {
+          "id": "97634f41-0341-4e1f-a49b-55f8bd6a5b97",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "admin@example.com"
+        },
+        {
+          "id": "9581e78f-641a-41a0-89a0-b6ef64a7fd70",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b28b1f00-0374-4a0f-a8cc-7497e04ec544",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Ten email jest już zajęty.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "aee7d12e-1860-4b6f-a43a-2e3fd4e4167a",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "td2_nowy@example.com"
+        },
+        {
+          "id": "a4e6f298-5b5c-42f3-9d5e-d5a190774a80",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "db3d0158-dd96-4be9-a2b6-9fbc7a04f8ac",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7e9b121f-b9ee-425a-a426-d624598eae96",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Hasło może mieć najwyżej 72 bajty.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4a504d94-ea45-4be2-a19d-f567cd259c6f",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1d4b9ae9-690b-4f7f-9678-3c2a449b5d94",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "td2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "id": "5d7573f6-acde-4a86-9c34-ead95b22eda3",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "48701524-ed24-49f7-b202-6c3bbab7c84a",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "bcb31c22-3df5-41f1-927b-471c77e6a359",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "ca7164af-8ae8-4add-b1cf-e9c57aca2a04",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//header//span[contains(.,'td2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6c9e159a-b5f8-4b5f-b56f-e388873d226e",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//header//span[contains(.,'td2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "4c4c8e51-5c8a-414d-8af0-4507cce54991",
+      "name": "TD-03 Logowanie: puste pola, błędne dane, wielkość liter, e-mail (WF-02, WN-03)",
+      "commands": [
+        {
+          "id": "c007def0-1c3f-4952-b672-bfd1d03f1b6c",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "976e937d-2b02-400e-96b9-ec12b0cbd036",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "eb1e4697-16a9-492e-8075-468d61358c23",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5a433d5d-d8e0-4f99-9dbb-fc5d15d7ca42",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='Login lub e-mail']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "28f24954-200b-4506-aaec-48fdd77c8421",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='Hasło']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "401a1225-9dc3-46b3-b806-c84240cb0b92",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c4358c3e-76aa-4c92-86ae-1fe2c4f2852e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "7a9ac4ab-2634-4566-a0d1-8de1233a0b35",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "zle-haslo-1"
+        },
+        {
+          "id": "2b728bcf-494e-429b-a4df-51fadfe5c78b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b358b195-f18b-47cd-97eb-56dafec90f5c",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Nieprawidłowe dane logowania.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "f1273738-e295-4a14-a2a7-4aa68ecf4449",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "xpath=//*[@role='status'][contains(.,'Nieprawidłowe dane logowania.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4596d2a4-4adb-4bd3-9e17-9959987e4f2d",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "nie-ma-takiego-konta"
+        },
+        {
+          "id": "bbe0cf2b-1814-43e8-887d-5ec7c04f5874",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "dbf1fa3b-fe83-4df5-bd7d-5fe8e3d77a54",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "23a39695-98f3-4ad3-8a76-876b26b8b84e",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Nieprawidłowe dane logowania.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a3fec20d-2ec0-456d-b090-a3d369133a3f",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "ADMIN"
+        },
+        {
+          "id": "dfb9fbe4-753d-4abe-93ce-f395bd2d4bdc",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "ce791427-6465-4cbf-b72e-71374130ec10",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f68269ed-51c7-45f8-948e-4418f2a91417",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "2b0c0bcc-7fb6-499d-843e-c7348c0c5994",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4c1c0428-e760-47b7-9a28-d3e89a4c65c0",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "f0d88fac-6f58-429b-9902-18918f936342",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "admin@example.com"
+        },
+        {
+          "id": "85138ac6-f6c6-442e-89b2-6e0b67714d91",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "ba377f67-5733-4651-bed8-2a619f2ddec0",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "24564398-f5ec-47cd-8c9b-c5a0ce2cb7b3",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        }
+      ]
+    },
+    {
+      "id": "14c86dae-0126-4b6c-8ca2-94cc7ae5bed3",
+      "name": "TD-04 Gildia: kod zaproszenia, nazwa i znaki specjalne (WF-08, WF-09, WN-04)",
+      "commands": [
+        {
+          "id": "43ceb364-9695-431b-8880-852773bafc51",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "60699491-2ecc-4035-91e4-bdacc8c8c10d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "2a9955d1-dc37-4e24-92ac-aa828eaf6f4c",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "bd710b54-41da-471f-a97c-ef3aef0eca65",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "td4"
+        },
+        {
+          "id": "aaf07907-f4a8-46c6-9900-511f6176110c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "td4@example.com"
+        },
+        {
+          "id": "bf7a84db-2680-4c95-967a-ffa3d608908b",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "78fe14ff-9756-4292-a0dc-3eefbadd09c9",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "83283745-36b0-4854-9cd4-c701e3ef925d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "90e98b81-eb64-41ec-8be1-b7c9951f9431",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "89da3487-484c-434e-9473-071673250b28",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=#kod-gildii",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a904b5cc-66ee-403f-b09a-1c9d0b169705",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dołącz']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d5a5ee0c-e8e2-41a3-9449-8d4af50ff7e6",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=#kod-gildii:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2faeffcb-9508-4171-9232-755b6bd5c7b5",
+          "comment": "",
+          "command": "type",
+          "target": "css=#kod-gildii",
+          "targets": [],
+          "value": "abcd-efgh-ijkl-mnop-qrst"
+        },
+        {
+          "id": "06b00262-b9da-4454-a718-2c574e1257e6",
+          "comment": "",
+          "command": "assertValue",
+          "target": "css=#kod-gildii",
+          "targets": [],
+          "value": "ABCD-EFGH-IJKL-MNOP-"
+        },
+        {
+          "id": "614656f0-27f9-49b2-abad-fd0141a4c8b4",
+          "comment": "",
+          "command": "type",
+          "target": "css=#kod-gildii",
+          "targets": [],
+          "value": "ZZZZ-ZZZZ"
+        },
+        {
+          "id": "54601153-dfd6-4dac-b985-1e8d00200fc5",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dołącz']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b7c0b9c7-a545-4f3d-b703-556b523f6cc7",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Nieprawidłowy kod zaproszenia.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0804a3a5-f598-458d-b734-567b98d266c9",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Załóż gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4376f5de-65a4-4aa3-80f0-168a3a390f9c",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Utwórz gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8b31f39a-a338-46aa-90ad-3eed30f0de9d",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='Nazwa gildii']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cb2891b5-3a69-487c-9a93-b9e483f365d2",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa gildii']",
+          "targets": [],
+          "value": "<b>Gildia</b> \"Łódź\" & Spółka"
+        },
+        {
+          "id": "2f74000d-fb5b-49e2-8f19-a41cb376970f",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Opis']",
+          "targets": [],
+          "value": "Opis z <i>HTML</i> i zażółć gęślą jaźń"
+        },
+        {
+          "id": "61281a79-b1b1-4fd4-9352-3ada328f7a0a",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Utwórz gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c698aa1e-f370-448c-9224-8054bc925f8c",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//header//span[contains(.,'<b>Gildia</b>')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "71b544c8-5e57-4a17-9ccf-d8a47ea55f8e",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//header//b[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "90d32dab-edd9-498f-aed4-17132421935f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Gildia']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "29cbf92c-b75e-4f46-8d09-5e439764e95a",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Załóż gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "201c4d64-898b-4299-99a7-055ddb9061f4",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa gildii']",
+          "targets": [],
+          "value": "Gxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "id": "16367448-c388-4f01-b8bb-3e9bf7c67a58",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Utwórz gildię']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0205a21a-b822-4912-bf02-3beef37daa99",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//header//span[contains(.,'Gxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "46622ca1-6621-410d-81f8-5419aa4fcff7",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//header//span[contains(.,'Gxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "139c856a-da43-4e6e-947d-0d4c472c9397",
+      "name": "TD-05 Zadanie: wymagany tytuł, granice nagród, znaki specjalne (WF-18, WN-04)",
+      "commands": [
+        {
+          "id": "e5235e7c-83f9-4852-a524-bf33b5a02ca5",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2cf98ac7-f508-4e13-8b64-51426aaaae7d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "8234f4ac-db67-436e-b1a0-0850ab705b48",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "da208ace-98a1-4c08-9492-3a0b5100777b",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "9130fb06-72b8-4973-8aae-e465849ffaf7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "be6d4041-49b1-49e5-b155-15b4f2b00ea9",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "295697e7-b9aa-432a-a5ac-24b8a910619a",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d73ec91a-8ecd-471d-bc89-fc4d031c502a",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "da3ad6be-0127-480a-887f-5009437e65cd",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0374847e-5bd9-4045-8e50-52ccf0d237ec",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder='Tytuł zadania']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4ce07005-080e-4375-9bbd-6e92b6118d84",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "88396e98-50a6-4869-8ab5-68acb53454bf",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Granice nagród"
+        },
+        {
+          "id": "c0741687-2a8d-4e3d-ae6c-17f4836720d7",
+          "comment": "",
+          "command": "type",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input",
+          "targets": [],
+          "value": "1001"
+        },
+        {
+          "id": "a47465b2-8901-4192-8240-7f65c24e7e40",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3a38882a-2fa5-4a53-a1a7-e5b3d14e7cd1",
+          "comment": "",
+          "command": "type",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input",
+          "targets": [],
+          "value": "1000"
+        },
+        {
+          "id": "793567fb-003f-4ac4-8004-1add694f20f3",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input:valid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3fbc7f82-da5c-4e6d-bd32-6bb26c44237d",
+          "comment": "",
+          "command": "type",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input",
+          "targets": [],
+          "value": "-5"
+        },
+        {
+          "id": "0252e942-249f-4ce0-b80e-683bc9f90baa",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8a89e9e2-7b07-4686-96ba-45075a975e61",
+          "comment": "",
+          "command": "type",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input",
+          "targets": [],
+          "value": "0"
+        },
+        {
+          "id": "37680741-9479-4990-97ec-16b487dd01ea",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[role='dialog'] label:nth-of-type(3) input:valid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b1640426-15b5-40b9-80c1-79980bce155c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[role='dialog'] label:nth-of-type(4) input",
+          "targets": [],
+          "value": "1001"
+        },
+        {
+          "id": "16341797-7243-4b72-9809-2e8cad95e138",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[role='dialog'] label:nth-of-type(4) input:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c072c3cb-af4e-4ca8-a84e-cce59eb89162",
+          "comment": "",
+          "command": "type",
+          "target": "css=[role='dialog'] label:nth-of-type(4) input",
+          "targets": [],
+          "value": "0"
+        },
+        {
+          "id": "3b0effed-8250-4de0-b84b-ab6c74182e02",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Zażółć gęślą jaźń <i>test</i> & \"cudzysłów\""
+        },
+        {
+          "id": "2e5fb5cf-b71c-418f-bacc-0efcb42d87da",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "92e1b800-7914-46e5-bfd2-f748aa31b795",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[contains(.,'<i>test</i>')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1b7057a6-eda5-44ba-a7ee-5bedb8732253",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5f4bb32d-fd0a-457f-8690-cdad5b389191",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1b02ba9a-5a77-412c-9833-a4c384d7724e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        {
+          "id": "0a8dc770-3e20-4a89-a679-3bc50477fc67",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6b1764c2-0839-4f13-bed2-72ef034ed268",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']",
+          "targets": [],
+          "value": "10000"
+        }
+      ]
+    },
+    {
+      "id": "9928c167-2cff-4687-9ab9-74eb9e69954a",
+      "name": "TD-06 Komentarz: pusty, limit 1000 znaków (WF-29, WN-04)",
+      "commands": [
+        {
+          "id": "5b0be0a7-7385-4a74-8470-03e08e4882da",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e9b7cb4e-9ced-447c-95a2-8ca5c2b427f4",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "e6eefe8c-e413-41e8-96bc-f8d73e2abe5d",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "mistrz"
+        },
+        {
+          "id": "64944e71-e3d6-46dc-86cd-bc7455625f54",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "5e61fb6a-a682-44ae-bc96-62e6c4e708dc",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b602defd-1d3e-47a5-8aea-078abc3e0584",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "f14c6000-016c-4cc9-83a1-8d8ded6ec41f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='+ Nowe zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "52223e97-3721-4279-943d-25b267b9740f",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "3eb73f98-1cc8-4de9-bb0d-c295f5146198",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Tytuł zadania']",
+          "targets": [],
+          "value": "Zadanie do komentarzy"
+        },
+        {
+          "id": "bf909689-e57e-4aaa-8364-143c5a5cad05",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Dodaj zadanie']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "54c62790-88e9-44f2-ac4d-de7c0867a5ff",
+          "comment": "",
+          "command": "waitForElementNotPresent",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "2b4496c7-ffc1-485b-b289-02271663b645",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Zadanie do komentarzy']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e8a13f16-0dba-4dd7-a417-5e39bc9f814f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zadanie do komentarzy']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "520a8cad-b872-44eb-83d4-bf6f80a69fe0",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[role='dialog']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "0d2b1811-3c3f-4529-891e-021f2105b22f",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[@role='dialog']//button[normalize-space()='Wyślij'][@disabled]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d01e00e1-6caa-4ee9-9820-dc7a8d1ab3ea",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Napisz komentarz…']",
+          "targets": [],
+          "value": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+        },
+        {
+          "id": "1d74c9b4-9e12-4e5d-91a0-cd3b56831784",
+          "comment": "",
+          "command": "assertValue",
+          "target": "css=[placeholder='Napisz komentarz…']",
+          "targets": [],
+          "value": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+        },
+        {
+          "id": "f00504ae-c7f4-484d-86f4-32bb827a9843",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//*[@role='dialog']//button[normalize-space()='Wyślij']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b0964890-a7c9-4548-b2b6-62fe2fd54ff6",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='dialog']//li[contains(.,'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c3757aa1-b608-49ee-b80e-a1a982e2839b",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//*[@role='dialog']//button[normalize-space()='Wyślij'][@disabled]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "0164fd91-caaf-44bf-817c-da4422da631a",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Napisz komentarz…']",
+          "targets": [],
+          "value": "Zażółć gęślą jaźń <b>pogrubione</b>"
+        },
+        {
+          "id": "97895e45-1eb0-4194-a9b9-b4c800f53fd3",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//*[@role='dialog']//button[normalize-space()='Wyślij']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "43b975be-d0d1-427e-b55c-d3707eb8d62c",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='dialog']//li[contains(.,'<b>pogrubione</b>')]",
+          "targets": [],
+          "value": "10000"
+        }
+      ]
+    },
+    {
+      "id": "d3d654c0-8d7d-4425-baa6-7fafec2cc918",
+      "name": "TD-07 Sezon: liczba dni 7–90 i długość opisu (WF-44)",
+      "commands": [
+        {
+          "id": "007835e8-433e-4a64-a184-282d0bd096e1",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "fa898380-3cf1-4cfb-948d-917f6babd73d",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "751033d4-ddb4-44c5-b7ef-952e155ea22e",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "admin"
+        },
+        {
+          "id": "92fa2bc5-13d4-4fec-ab9d-ff67ba673af8",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "03bad539-2e48-4585-a1cc-84a5699cd9e9",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "87e6f45a-4b9a-491e-985c-949fd5d993b4",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "5ed36143-24d5-4c14-a362-2c66ca56a6b4",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Ranking']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e79c4064-9d02-4647-aa22-bccd371c8909",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h1[normalize-space()='Ranking']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "9250cefb-71a3-499c-aa39-50877bc5e573",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Rozpocznij sezon']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "5f5cf901-1f67-4551-b9e9-77c4c10c1982",
+          "comment": "",
+          "command": "type",
+          "target": "css=input[type='number'][min='7']",
+          "targets": [],
+          "value": "3"
+        },
+        {
+          "id": "d6acbce0-2988-4328-9275-e26e8e9e21a1",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[type='number'][min='7']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "36968c65-04d4-421b-a97f-620d3694ef14",
+          "comment": "",
+          "command": "type",
+          "target": "css=input[type='number'][min='7']",
+          "targets": [],
+          "value": "6"
+        },
+        {
+          "id": "697c06ac-04ef-4e03-bc94-baea64a8c1b1",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[type='number'][min='7']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d03618e9-1a07-4249-9c80-d7bac9b29389",
+          "comment": "",
+          "command": "type",
+          "target": "css=input[type='number'][min='7']",
+          "targets": [],
+          "value": "7"
+        },
+        {
+          "id": "825bd289-19ee-4031-9aea-6ab57d59dfdb",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[type='number'][min='7']:valid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "cd1bf3df-5256-4a20-ad5c-c620857506cd",
+          "comment": "",
+          "command": "type",
+          "target": "css=input[type='number'][min='7']",
+          "targets": [],
+          "value": "90"
+        },
+        {
+          "id": "b6ea3815-acf1-4391-a835-f04c69d6f633",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[type='number'][min='7']:valid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d1a61551-2186-4bbb-acf8-d6eec409be89",
+          "comment": "",
+          "command": "type",
+          "target": "css=input[type='number'][min='7']",
+          "targets": [],
+          "value": "91"
+        },
+        {
+          "id": "eb95daab-6383-4751-b37f-9f6a3d559ee2",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[type='number'][min='7']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "503e2409-d658-46c4-a082-129b57921db5",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rozpocznij sezon']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "58d8a9a2-2e50-4b78-b04a-98ae17a0efc7",
+          "comment": "",
+          "command": "assertElementNotPresent",
+          "target": "xpath=//button[normalize-space()='Zakończ sezon wcześniej']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "fb0c9adb-071d-4d1a-a8c4-737035013199",
+          "comment": "",
+          "command": "type",
+          "target": "css=textarea[placeholder^='Opis sezonu']",
+          "targets": [],
+          "value": "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+        },
+        {
+          "id": "92d17c77-6db6-495e-9755-c1d0f161580a",
+          "comment": "",
+          "command": "assertValue",
+          "target": "css=textarea[placeholder^='Opis sezonu']",
+          "targets": [],
+          "value": "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+        }
+      ]
+    },
+    {
+      "id": "7f128342-2da1-489d-8c85-ff48cee42caf",
+      "name": "TD-08 Ustawienia konta: zmiana danych i hasła (WF-04, WF-05, WN-04)",
+      "commands": [
+        {
+          "id": "d16ee35e-5a12-4b54-be47-d9d96a61af93",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "41c45270-92eb-439c-adcf-9af7aea137f1",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "535c3616-ca7d-414a-9da8-884d5f4e92f6",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Rejestracja']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3ea19c92-4f9c-4857-baaa-1fa33b1745a4",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Nazwa użytkownika']",
+          "targets": [],
+          "value": "td8"
+        },
+        {
+          "id": "b898bf7b-5b1f-4186-b46c-d469df816dc6",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "td8@example.com"
+        },
+        {
+          "id": "bcbf5d81-a8ac-49cb-b78c-190eadd6bdb9",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Hasło']",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "0fcaeebc-260b-4f02-b882-7591bc90ca29",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zarejestruj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c482485c-1ab4-4104-9306-dda26e764448",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "6ba51940-77cb-48f1-ab38-f9ab9d592a35",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Profil']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "11b02f17-fb8c-481c-81d7-2e610773b82b",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h3[normalize-space()='Nick i e-mail']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "5e11752c-fbf0-4119-ac1d-25f2b7e87f35",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'E-mail')]//input",
+          "targets": [],
+          "value": "bez-malpy"
+        },
+        {
+          "id": "48f9243c-299c-4487-a738-af9a10b996df",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[type='email']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e52c3204-26b6-4862-a85c-4fa4499ea5d5",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'E-mail')]//input",
+          "targets": [],
+          "value": "td8@example.com"
+        },
+        {
+          "id": "e2a67aff-8bf4-425c-8c29-889ad6a30afd",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[contains(.,'Obecne hasło (potwierdzenie)')]//input",
+          "targets": [],
+          "value": "zle-haslo-1"
+        },
+        {
+          "id": "03fe0b9d-ea23-4ad3-8124-60331cabfe9f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zapisz dane']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "341cc26f-72e6-4037-984a-2bf7cb7e603f",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Obecne hasło jest nieprawidłowe.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "4cbc6432-8360-483a-86d0-b9298d6fd462",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[contains(.,'Obecne hasło (potwierdzenie)')]//input",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "10229305-893b-4d3c-afea-b95705cc1773",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zapisz dane']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "34928ffd-13d9-48a7-ad48-395128b71782",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Zapisano dane konta')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "27e48452-9dfa-442a-8d9e-9f8959c634cb",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Obecne hasło') and not(contains(.,'potwierdzenie'))]//input",
+          "targets": [],
+          "value": "Haslo1234"
+        },
+        {
+          "id": "ec67b298-2c0f-4cfb-ad9b-cbfab73e9963",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Nowe hasło')]//input",
+          "targets": [],
+          "value": "Krotk7!"
+        },
+        {
+          "id": "552b6525-a5e9-4dec-b74d-7654de881e08",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=input[minlength]:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7010d4c1-0c78-4ec8-9630-d2a9a89557ad",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Nowe hasło')]//input",
+          "targets": [],
+          "value": "NoweHaslo99"
+        },
+        {
+          "id": "c8258340-ed33-4f90-a640-dff2fc69ba86",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Powtórz nowe hasło')]//input",
+          "targets": [],
+          "value": "InneHaslo99"
+        },
+        {
+          "id": "c3e7e19f-d146-4d1b-addf-d21243628dd4",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zmień hasło']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6bf582a3-aedd-4364-8e78-1ae88c475474",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='alert'][contains(.,'Nowe hasła nie są takie same.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "c4888f3c-88d1-45a4-99cd-7a9ff00776ce",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Powtórz nowe hasło')]//input",
+          "targets": [],
+          "value": "NoweHaslo99"
+        },
+        {
+          "id": "72f7e838-8ce6-4833-b6d0-b0c98a8ba417",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zmień hasło']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6a3dbdbf-dd4b-4647-9567-bfcf08b689c6",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Hasło zmienione')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "38958582-c4e5-4d2c-8dbd-aea160ea43e9",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "19718c65-2923-49eb-935b-302b8a580476",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "7b58837f-952e-49a7-8774-9ffebad5e9ff",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "td8"
+        },
+        {
+          "id": "74855bb4-21d2-471e-b9e5-ef8f0c27eea2",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Hasło']",
+          "targets": [],
+          "value": "NoweHaslo99"
+        },
+        {
+          "id": "953f619a-d4da-448e-9b2e-ade616acc60f",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Zaloguj się']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9ca28765-bc47-470b-8e12-d735a6b00050",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//nav//button[normalize-space()='Tablica']",
+          "targets": [],
+          "value": "25000"
+        },
+        {
+          "id": "3a6efa6d-231b-4736-8bef-97074161365a",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "xpath=//button[normalize-space()='Wyloguj']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "557972ed-3859-46d1-b2ed-7bb5b3da965b",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//nav//button[normalize-space()='Profil']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "21c203bb-082d-44ec-83db-5b9151b22dca",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h3[normalize-space()='Nick i e-mail']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "29926279-beda-419f-8768-d47843db94dc",
+          "comment": "",
+          "command": "type",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Nazwa użytkownika')]//input",
+          "targets": [],
+          "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+        },
+        {
+          "id": "147d7da2-00b1-458a-8c29-20e9f4665f16",
+          "comment": "",
+          "command": "assertValue",
+          "target": "xpath=//label[starts-with(normalize-space(.),'Nazwa użytkownika')]//input",
+          "targets": [],
+          "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+        }
+      ]
+    },
+    {
+      "id": "94387fef-7c9b-4382-9b5c-24f746b92caf",
+      "name": "TD-09 Reset hasła: formularz kodu i nowego hasła (WF-03, WN-04)",
+      "commands": [
+        {
+          "id": "d7148e18-9b10-41b8-a958-3eb1843f73d0",
+          "comment": "",
+          "command": "open",
+          "target": "/e_gildia/public/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "36d40e0b-989c-40db-90f9-6c60a6f4ed78",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "css=[placeholder='Login lub e-mail']",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "7059b1d1-f4b8-49bd-b8fe-7e6ac1960ce7",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Nie pamiętasz hasła?']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "7abd8f55-5188-48c4-8868-d25f9598158f",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Wyślij kod']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "841653e0-ba9a-43f3-b2ea-0f4b05814025",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wyślij kod']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a2bf528e-3376-421c-bf13-1131e01923f7",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[type='email']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "6417545c-ef7c-4a78-b8fc-db7968e68253",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "bez-malpy"
+        },
+        {
+          "id": "120be775-18bc-40de-b272-54667503f4e7",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[type='email']:invalid",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d9784cba-d674-4a9a-856c-c7d91418eb00",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='E-mail']",
+          "targets": [],
+          "value": "nikt@example.com"
+        },
+        {
+          "id": "dd60f108-31fa-4b97-a489-091eec85b6d0",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Wyślij kod']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "64e2f194-6cfe-420b-821b-ee9f04bbb17e",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Jeśli konto istnieje')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "a217a039-6672-4ead-9d62-3af73ef71cb9",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[normalize-space()='Ustaw nowe hasło']",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "50b87b41-1eb6-4fcb-ada6-793e697b4cc8",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Kod (np. AB12C-D3E4F)']",
+          "targets": [],
+          "value": "ZLYKOD-12345"
+        },
+        {
+          "id": "7ce0e3de-78d0-4832-9ab0-ef9e0def0b83",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Nowe hasło']",
+          "targets": [],
+          "value": "NoweHaslo99"
+        },
+        {
+          "id": "0b6d632a-a52d-4deb-a460-4377a98f435a",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Powtórz nowe hasło']",
+          "targets": [],
+          "value": "InneHaslo99"
+        },
+        {
+          "id": "6d44caee-5f68-4614-80bc-a2c2486c9226",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Ustaw nowe hasło']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "95244263-4339-467e-a43b-e5b5a3a3c524",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='alert'][contains(.,'Hasła nie są takie same.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "14248191-a512-479d-8587-7a73baf81d6c",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder='Powtórz nowe hasło']",
+          "targets": [],
+          "value": "NoweHaslo99"
+        },
+        {
+          "id": "46fb1ba1-6d32-4335-9d86-e86e6ffd8333",
+          "comment": "",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Ustaw nowe hasło']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d6fdd385-022c-4393-842c-4f0e32f990d5",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "xpath=//*[@role='status'][contains(.,'Kod jest nieprawidłowy lub wygasł.')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "da8e0bd0-60e1-498c-b77b-8580370a3a7b",
+          "comment": "",
+          "command": "type",
+          "target": "css=[placeholder^='Nowe hasło']",
+          "targets": [],
+          "value": "Krotk7!"
+        },
+        {
+          "id": "95883a72-b31d-4cd5-af1e-618831b6757a",
+          "comment": "",
+          "command": "assertElementPresent",
+          "target": "css=[placeholder^='Nowe hasło']:invalid",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "92d8cd72-5f27-4bf8-94ea-a089cd830ffa",
+      "name": "Wszystkie testy (pusta baza)",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "a1f877ca-23b3-419b-9391-aa9bd307aa45",
+        "6e61e7d0-9187-4813-a921-849e3c8ec6bd",
+        "f88cc5ea-e6e1-408b-bde0-6b5cfcd95365",
+        "f0dbb29d-065f-45e5-8be8-cfc3637ed3dd",
+        "e13cb422-35eb-45fc-9524-19b13f28be0a",
+        "45ece864-585c-467a-b34f-55494ba898f6",
+        "d06187d8-39c3-4053-81cc-5ebf52b43f4e",
+        "353d31c5-2276-472e-b6fa-0de2cc8eed2b",
+        "415e2f9c-c9b3-40df-8467-0aeabec18abe",
+        "d7f1ad99-1699-4add-800d-dfe52343efc6",
+        "9663e8c2-8990-4954-8c3b-b17c246f0726",
+        "379915d0-9c6f-464e-8c3d-cb2370e15609",
+        "8be378ee-6885-4bdf-b22d-7a174eec14f7",
+        "002a02e2-7d5d-484b-bc4d-0b343f938aad",
+        "e92aa133-73a0-47c2-ac69-8800dadecae2",
+        "1ce6914f-2c71-4762-ab65-1961bb670d51",
+        "4c4c8e51-5c8a-414d-8af0-4507cce54991",
+        "14c86dae-0126-4b6c-8ca2-94cc7ae5bed3",
+        "139c856a-da43-4e6e-947d-0d4c472c9397",
+        "9928c167-2cff-4687-9ab9-74eb9e69954a",
+        "d3d654c0-8d7d-4425-baa6-7fafec2cc918",
+        "7f128342-2da1-489d-8c85-ff48cee42caf",
+        "94387fef-7c9b-4382-9b5c-24f746b92caf"
+      ]
+    },
+    {
+      "id": "6fa4435a-d6c9-42ca-8922-af625c33b25e",
+      "name": "Interfejs użytkownika (TU)",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "a1f877ca-23b3-419b-9391-aa9bd307aa45",
+        "6e61e7d0-9187-4813-a921-849e3c8ec6bd",
+        "f88cc5ea-e6e1-408b-bde0-6b5cfcd95365",
+        "f0dbb29d-065f-45e5-8be8-cfc3637ed3dd",
+        "e13cb422-35eb-45fc-9524-19b13f28be0a",
+        "45ece864-585c-467a-b34f-55494ba898f6",
+        "d06187d8-39c3-4053-81cc-5ebf52b43f4e",
+        "353d31c5-2276-472e-b6fa-0de2cc8eed2b",
+        "415e2f9c-c9b3-40df-8467-0aeabec18abe",
+        "d7f1ad99-1699-4add-800d-dfe52343efc6",
+        "9663e8c2-8990-4954-8c3b-b17c246f0726",
+        "379915d0-9c6f-464e-8c3d-cb2370e15609",
+        "8be378ee-6885-4bdf-b22d-7a174eec14f7",
+        "002a02e2-7d5d-484b-bc4d-0b343f938aad"
+      ]
+    },
+    {
+      "id": "2ebf4638-7863-4dd5-82b9-b171e3a23981",
+      "name": "Wprowadzanie danych (TD, wymaga kont z TU-01 i TU-02)",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "a1f877ca-23b3-419b-9391-aa9bd307aa45",
+        "6e61e7d0-9187-4813-a921-849e3c8ec6bd",
+        "e92aa133-73a0-47c2-ac69-8800dadecae2",
+        "1ce6914f-2c71-4762-ab65-1961bb670d51",
+        "4c4c8e51-5c8a-414d-8af0-4507cce54991",
+        "14c86dae-0126-4b6c-8ca2-94cc7ae5bed3",
+        "139c856a-da43-4e6e-947d-0d4c472c9397",
+        "9928c167-2cff-4687-9ab9-74eb9e69954a",
+        "d3d654c0-8d7d-4425-baa6-7fafec2cc918",
+        "7f128342-2da1-489d-8c85-ff48cee42caf",
+        "94387fef-7c9b-4382-9b5c-24f746b92caf"
+      ]
+    }
+  ],
+  "plugins": [],
+  "snapshot": {
+    "tests": [],
+    "dependencies": {},
+    "jest": {
+      "extraGlobals": []
+    }
+  }
+}

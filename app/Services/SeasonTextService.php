@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\ApiException;
-use App\Repositories\GuildRepository;
 use App\Support\UserSession;
 
 final class SeasonTextService
 {
-    public function __construct(private LlmClient $llm, private UserSession $session, private GuildRepository $guilds)
+    public function __construct(private LlmClient $llm, private UserSession $session, private Access $access, private LlmQuota $quota)
     {
     }
 
     public function generate(int $uid, string $name): array
     {
-        $this->guilds->isMaster($uid) || throw new ApiException('Opis sezonu może wygenerować tylko Mistrz Gry.', 403);
+        $this->access->admin($uid);
         $name !== '' || throw new ApiException('Wpisz nazwę sezonu przed użyciem generatora.');
+        $this->quota->take($uid);
         $this->session->throttle('llm_calls', 20, 600, 2);
         $this->session->close();
 

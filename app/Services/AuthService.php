@@ -21,6 +21,16 @@ final class AuthService
         strlen($pass) <= 72 || throw new ApiException('Hasło może mieć najwyżej 72 bajty.');
     }
 
+    public static function duplicate(QueryException $e): ApiException|QueryException
+    {
+        if (($e->errorInfo[1] ?? 0) !== 1062) {
+            return $e;
+        }
+        return preg_match("/for key '([^']*\\.)?nazwa_uzytkownika'/", $e->getMessage()) === 1
+            ? new ApiException('Ta nazwa użytkownika jest już zajęta.', 409)
+            : new ApiException('Ten email jest już zajęty.', 409);
+    }
+
     private static function matches(string $stored, string $pass): bool
     {
         return preg_match('/^\$(2y|argon2id?)\$/', $stored) === 1 ? password_verify($pass, $stored) : hash_equals($stored, $pass);
@@ -57,7 +67,7 @@ final class AuthService
         try {
             $id = $this->users->create($name, $email, password_hash($pass, PASSWORD_DEFAULT));
         } catch (QueryException $e) {
-            throw ($e->errorInfo[1] ?? 0) === 1062 ? new ApiException('Ten email jest już zajęty.', 409) : $e;
+            throw self::duplicate($e);
         }
         $this->session->login($id);
         return $id;

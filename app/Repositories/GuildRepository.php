@@ -69,11 +69,6 @@ final class GuildRepository
         return $this->db->rows('SELECT * FROM czlonkowie_gildii WHERE id_uzytkownika = ?', 'i', [$uid]);
     }
 
-    public function isMaster(int $uid): bool
-    {
-        return array_filter($this->membershipsOf($uid), static fn (array $m): bool => $m['rola'] === 'MISTRZ_GRY') !== [];
-    }
-
     public function membersOf(string $guildIdList): array
     {
         return $this->db->rows("SELECT * FROM czlonkowie_gildii WHERE id_gildii IN ($guildIdList)");

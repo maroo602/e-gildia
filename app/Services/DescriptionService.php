@@ -13,7 +13,7 @@ use App\Support\UserSession;
 
 final class DescriptionService
 {
-    public function __construct(private LlmClient $llm, private DescriptionRepository $repo, private UserSession $session, private Access $access)
+    public function __construct(private LlmClient $llm, private DescriptionRepository $repo, private UserSession $session, private Access $access, private LlmQuota $quota)
     {
     }
 
@@ -21,6 +21,7 @@ final class DescriptionService
     {
         $this->access->master($uid, $guildId);
         Config::get('llm_key') !== '' || throw new ApiException('Brak klucza API. Wpisz go w pliku .env (LLM_KEY).');
+        $this->quota->take($uid, LLM_DESCRIPTIONS_MAX);
         $this->session->close();
 
         $items = array_map(static fn (Reward $r): array => ['id' => (string)$r->id, 'nazwa' => $r->name, 'klimat' => $r->theme, 'bazowy_opis' => $r->description], array_values(RewardCatalog::all()));

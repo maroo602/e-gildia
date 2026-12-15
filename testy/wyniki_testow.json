@@ -1,0 +1,447 @@
+{
+    "data": "2026-12-20T14:19:18+00:00",
+    "baza": "mysql",
+    "przypadki": [
+        {
+            "id": "TF-01",
+            "obszar": "Konto",
+            "wymagania": "WF-01, WN-01",
+            "opis": "Rejestracja konta i zapis hasła jako skrótu",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 199
+        },
+        {
+            "id": "TF-02",
+            "obszar": "Konto",
+            "wymagania": "WF-01, WN-07",
+            "opis": "Unikalność nazwy użytkownika i adresu e-mail",
+            "wynik": "ZALICZONY",
+            "asercje": 4,
+            "bledy": [],
+            "ms": 363
+        },
+        {
+            "id": "TF-03",
+            "obszar": "Konto",
+            "wymagania": "WF-01, WN-04",
+            "opis": "Walidacja danych rejestracji po stronie serwera",
+            "wynik": "ZALICZONY",
+            "asercje": 7,
+            "bledy": [],
+            "ms": 674
+        },
+        {
+            "id": "TF-04",
+            "obszar": "Konto",
+            "wymagania": "WF-02, WN-03",
+            "opis": "Logowanie nazwą i e-mailem, błędne dane, wylogowanie",
+            "wynik": "ZALICZONY",
+            "asercje": 10,
+            "bledy": [],
+            "ms": 1628
+        },
+        {
+            "id": "TF-05",
+            "obszar": "Konto",
+            "wymagania": "WF-03, WN-05",
+            "opis": "Odzyskiwanie hasła jednorazowym kodem",
+            "wynik": "ZALICZONY",
+            "asercje": 12,
+            "bledy": [],
+            "ms": 2094
+        },
+        {
+            "id": "TF-06",
+            "obszar": "Konto",
+            "wymagania": "WF-04, WF-05",
+            "opis": "Zmiana danych konta i hasła po potwierdzeniu obecnym hasłem",
+            "wynik": "ZALICZONY",
+            "asercje": 7,
+            "bledy": [],
+            "ms": 1903
+        },
+        {
+            "id": "TF-07",
+            "obszar": "Konto",
+            "wymagania": "WF-06, WF-07",
+            "opis": "Zmiana pary klas postaci i dane profilu",
+            "wynik": "ZALICZONY",
+            "asercje": 9,
+            "bledy": [],
+            "ms": 852
+        },
+        {
+            "id": "TF-08",
+            "obszar": "Gildie",
+            "wymagania": "WF-08, WF-34",
+            "opis": "Założenie gildii, rola Mistrza Gry, złoto początkowe i kod zaproszenia",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 551
+        },
+        {
+            "id": "TF-09",
+            "obszar": "Gildie",
+            "wymagania": "WF-09, WF-34, WN-02",
+            "opis": "Dołączenie do gildii po kodzie zaproszenia",
+            "wynik": "ZALICZONY",
+            "asercje": 8,
+            "bledy": [],
+            "ms": 1628
+        },
+        {
+            "id": "TF-10",
+            "obszar": "Gildie",
+            "wymagania": "WF-10",
+            "opis": "Przynależność do wielu gildii z osobnymi rolami, XP i złotem",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 1096
+        },
+        {
+            "id": "TF-11",
+            "obszar": "Gildie",
+            "wymagania": "WF-11, WN-03",
+            "opis": "Generowanie nowego kodu zaproszenia unieważnia poprzedni",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 1608
+        },
+        {
+            "id": "TF-12",
+            "obszar": "Gildie",
+            "wymagania": "WF-12, WF-13, WF-15",
+            "opis": "Lista członków, zmiana ról i opuszczenie gildii",
+            "wynik": "ZALICZONY",
+            "asercje": 10,
+            "bledy": [],
+            "ms": 2584
+        },
+        {
+            "id": "TF-13",
+            "obszar": "Gildie",
+            "wymagania": "WF-14",
+            "opis": "Usuwanie członka i przejęcie jego zadań przez innego Mistrza Gry",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 1804
+        },
+        {
+            "id": "TF-14",
+            "obszar": "Zadania",
+            "wymagania": "WF-17, WF-18, WN-04",
+            "opis": "Tworzenie zadania przez Mistrza Gry i walidacja pól",
+            "wynik": "ZALICZONY",
+            "asercje": 12,
+            "bledy": [],
+            "ms": 1799
+        },
+        {
+            "id": "TF-15",
+            "obszar": "Zadania",
+            "wymagania": "WF-20",
+            "opis": "Edycja i usuwanie zadania; zakończonego nie można edytować",
+            "wynik": "ZALICZONY",
+            "asercje": 9,
+            "bledy": [],
+            "ms": 2010
+        },
+        {
+            "id": "TF-16",
+            "obszar": "Zadania",
+            "wymagania": "WF-22, WF-23",
+            "opis": "Zmiana statusu zadania i reguły przejść między kolumnami",
+            "wynik": "ZALICZONY",
+            "asercje": 13,
+            "bledy": [],
+            "ms": 2812
+        },
+        {
+            "id": "TF-17",
+            "obszar": "Zadania",
+            "wymagania": "WF-24, WN-07",
+            "opis": "Zmiana statusu czynności i automatyczna aktualizacja statusu zadania",
+            "wynik": "ZALICZONY",
+            "asercje": 7,
+            "bledy": [],
+            "ms": 1986
+        },
+        {
+            "id": "TF-18",
+            "obszar": "Zadania",
+            "wymagania": "WF-25, WF-31",
+            "opis": "Zatwierdzenie zadania i przyznanie nagród każdemu wykonawcy",
+            "wynik": "ZALICZONY",
+            "asercje": 13,
+            "bledy": [],
+            "ms": 2340
+        },
+        {
+            "id": "TF-19",
+            "obszar": "Zadania",
+            "wymagania": "WF-32",
+            "opis": "Premia za terminowość (+25% XP i złota)",
+            "wynik": "ZALICZONY",
+            "asercje": 4,
+            "bledy": [],
+            "ms": 2403
+        },
+        {
+            "id": "TF-20",
+            "obszar": "Zadania",
+            "wymagania": "WF-26",
+            "opis": "Archiwizacja zakończonych zadań",
+            "wynik": "ZALICZONY",
+            "asercje": 7,
+            "bledy": [],
+            "ms": 2446
+        },
+        {
+            "id": "TF-21",
+            "obszar": "Zadania",
+            "wymagania": "WF-29, WF-30",
+            "opis": "Komentarze: dodawanie, limit długości i usuwanie",
+            "wynik": "ZALICZONY",
+            "asercje": 8,
+            "bledy": [],
+            "ms": 2622
+        },
+        {
+            "id": "TF-22",
+            "obszar": "Grywalizacja",
+            "wymagania": "WF-35, WF-41",
+            "opis": "Osiągnięcia: statystyki i odblokowanie nagród w sklepie",
+            "wynik": "ZALICZONY",
+            "asercje": 9,
+            "bledy": [],
+            "ms": 6062
+        },
+        {
+            "id": "TF-23",
+            "obszar": "Sklep",
+            "wymagania": "WF-39",
+            "opis": "Katalog nagród: 24 pozycje w sześciu kategoriach",
+            "wynik": "ZALICZONY",
+            "asercje": 4,
+            "bledy": [],
+            "ms": 108
+        },
+        {
+            "id": "TF-24",
+            "obszar": "Sklep",
+            "wymagania": "WF-40, WF-42, WF-43, WN-07",
+            "opis": "Zakup nagrody: uprawnienia, saldo złota, założenie i zdjęcie nagród",
+            "wynik": "ZALICZONY",
+            "asercje": 18,
+            "bledy": [],
+            "ms": 1932
+        },
+        {
+            "id": "TF-25",
+            "obszar": "Powiadomienia",
+            "wymagania": "WF-51, WF-52",
+            "opis": "Powiadomienia o zadaniach i terminach, licznik i oznaczanie jako przeczytane",
+            "wynik": "ZALICZONY",
+            "asercje": 6,
+            "bledy": [],
+            "ms": 1924
+        },
+        {
+            "id": "TF-26",
+            "obszar": "LLM",
+            "wymagania": "WF-53, WN-06",
+            "opis": "Generowanie opisu fabularnego zadania przez usługę LLM",
+            "wynik": "ZALICZONY",
+            "asercje": 8,
+            "bledy": [],
+            "ms": 4352
+        },
+        {
+            "id": "TF-27",
+            "obszar": "LLM",
+            "wymagania": "WF-54, WN-08",
+            "opis": "Szablon opisu przy niedostępnej usłudze LLM (błąd, pusta odpowiedź, niepoprawny JSON, przekroczenie czasu)",
+            "wynik": "ZALICZONY",
+            "asercje": 16,
+            "bledy": [],
+            "ms": 44179
+        },
+        {
+            "id": "TF-28",
+            "obszar": "LLM",
+            "wymagania": "WF-55, WN-06",
+            "opis": "Odświeżanie opisów nagród w sklepie i limit trzech odświeżeń",
+            "wynik": "ZALICZONY",
+            "asercje": 9,
+            "bledy": [],
+            "ms": 13700
+        },
+        {
+            "id": "TF-29",
+            "obszar": "LLM",
+            "wymagania": "WN-06",
+            "opis": "Limit 20 generowań na konto w oknie 10 minut",
+            "wynik": "ZALICZONY",
+            "asercje": 4,
+            "bledy": [],
+            "ms": 6692
+        },
+        {
+            "id": "TF-30",
+            "obszar": "Sezony",
+            "wymagania": "WF-44, WF-45, WF-56",
+            "opis": "Rozpoczęcie sezonu: uprawnienia, czas trwania, jeden sezon naraz, zapowiedź sezonu",
+            "wynik": "ZALICZONY",
+            "asercje": 16,
+            "bledy": [],
+            "ms": 8273
+        },
+        {
+            "id": "TF-31",
+            "obszar": "Sezony",
+            "wymagania": "WF-46..WF-50",
+            "opis": "Ranking gildii, nagrody i odznaki po sezonie, rankingi graczy, historia sezonów",
+            "wynik": "ZALICZONY",
+            "asercje": 18,
+            "bledy": [],
+            "ms": 5314
+        },
+        {
+            "id": "TF-32",
+            "obszar": "Gildie",
+            "wymagania": "WF-14",
+            "opis": "Usuwanie członków jest zablokowane w trakcie sezonu",
+            "wynik": "ZALICZONY",
+            "asercje": 3,
+            "bledy": [],
+            "ms": 1256
+        },
+        {
+            "id": "TI-01",
+            "obszar": "Integracja",
+            "wymagania": "WF-18..WF-25, WF-31, WF-35, WF-51, WN-07",
+            "opis": "Pełny cykl zadania: tablica → czynności → weryfikacja → zatwierdzenie → nagrody → powiadomienia → osiągnięcia",
+            "wynik": "ZALICZONY",
+            "asercje": 13,
+            "bledy": [],
+            "ms": 1628
+        },
+        {
+            "id": "TI-02",
+            "obszar": "Integracja",
+            "wymagania": "WN-07",
+            "opis": "Wyzwalacz bazy: zmiana statusu czynności bezpośrednio w bazie aktualizuje status zadania",
+            "wynik": "ZALICZONY",
+            "asercje": 2,
+            "bledy": [],
+            "ms": 1313
+        },
+        {
+            "id": "TI-03",
+            "obszar": "Integracja",
+            "wymagania": "WN-07",
+            "opis": "Więzy integralności: klucze obce, kaskady i unikalność członkostwa",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 649
+        },
+        {
+            "id": "TI-04",
+            "obszar": "Integracja",
+            "wymagania": "WF-53, WN-05, WN-13",
+            "opis": "Żądanie do usługi LLM: format zgodny z API OpenAI, nagłówek autoryzacji i treść wiadomości",
+            "wynik": "ZALICZONY",
+            "asercje": 10,
+            "bledy": [],
+            "ms": 3582
+        },
+        {
+            "id": "TI-05",
+            "obszar": "Integracja",
+            "wymagania": "WN-05",
+            "opis": "Klucz API i dane dostępowe nie są ujawniane klientowi",
+            "wynik": "ZALICZONY",
+            "asercje": 7,
+            "bledy": [],
+            "ms": 1044
+        },
+        {
+            "id": "TI-06",
+            "obszar": "Integracja",
+            "wymagania": "WN-09",
+            "opis": "Odświeżanie danych: nagłówek ETag i odpowiedź 304",
+            "wynik": "ZALICZONY",
+            "asercje": 6,
+            "bledy": [],
+            "ms": 905
+        },
+        {
+            "id": "TB-01",
+            "obszar": "Bezpieczeństwo",
+            "wymagania": "WN-01",
+            "opis": "Sesja po stronie serwera: odnowienie identyfikatora po logowaniu i ciasteczko HttpOnly",
+            "wynik": "ZALICZONY",
+            "asercje": 5,
+            "bledy": [],
+            "ms": 417
+        },
+        {
+            "id": "TB-02",
+            "obszar": "Bezpieczeństwo",
+            "wymagania": "WN-02",
+            "opis": "Blokada po 5 nieudanych próbach logowania i po 10 błędnych kodach zaproszenia",
+            "wynik": "ZALICZONY",
+            "asercje": 19,
+            "bledy": [],
+            "ms": 4346
+        },
+        {
+            "id": "TB-03",
+            "obszar": "Bezpieczeństwo",
+            "wymagania": "WN-03",
+            "opis": "Autoryzacja po stronie serwera: izolacja gildii, role i administrator",
+            "wynik": "ZALICZONY",
+            "asercje": 19,
+            "bledy": [],
+            "ms": 2788
+        },
+        {
+            "id": "TB-04",
+            "obszar": "Bezpieczeństwo",
+            "wymagania": "WN-04, WN-08",
+            "opis": "Walidacja danych wejściowych: SQL injection, skrypty w treści, błędne typy i format żądania",
+            "wynik": "ZALICZONY",
+            "asercje": 16,
+            "bledy": [],
+            "ms": 1896
+        },
+        {
+            "id": "TB-05",
+            "obszar": "Bezpieczeństwo",
+            "wymagania": "WN-01, WN-05",
+            "opis": "Odzyskiwanie hasła nie ujawnia istnienia konta i ma limit prób",
+            "wynik": "ZALICZONY",
+            "asercje": 17,
+            "bledy": [],
+            "ms": 4979
+        },
+        {
+            "id": "TS-01",
+            "obszar": "Kod",
+            "wymagania": "WN-09, WN-13, WN-14, WN-15",
+            "opis": "Struktura kodu: warstwy, brak SQL poza repozytoriami, wymagania instalacji, cykliczne odświeżanie danych",
+            "wynik": "ZALICZONY",
+            "asercje": 16,
+            "bledy": [],
+            "ms": 9
+        }
+    ],
+    "asercje": 411
+}

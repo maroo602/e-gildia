@@ -23,6 +23,11 @@ final class RankingRepository
         return array_column($this->db->rows('SELECT id_gildii, COUNT(*) AS n FROM czlonkowie_gildii GROUP BY id_gildii'), 'n', 'id_gildii');
     }
 
+    private function qualified(): string
+    {
+        return '(SELECT COUNT(*) FROM czlonkowie_gildii q WHERE q.id_gildii = c.id_gildii) >= ' . RANKING_MIN_MEMBERS;
+    }
+
     public function topMembers(string $from, string $to, int $limit): array
     {
         return $this->db->rows(
@@ -31,7 +36,7 @@ final class RankingRepository
              JOIN czlonkowie_gildii c ON c.id_czlonka = h.id_czlonka
              JOIN uzytkownicy u ON u.id_uzytkownika = c.id_uzytkownika
              JOIN gildie g ON g.id_gildii = c.id_gildii
-             WHERE h.data >= ? AND h.data < ?
+             WHERE h.data >= ? AND h.data < ? AND ' . $this->qualified() . '
              GROUP BY h.id_czlonka, u.nazwa_uzytkownika, g.id_gildii, g.nazwa
              ORDER BY SUM(h.xp) DESC, h.id_czlonka LIMIT ' . max(1, $limit), 'ss', [$from, $to]);
     }
@@ -43,6 +48,7 @@ final class RankingRepository
              FROM czlonkowie_gildii c
              JOIN uzytkownicy u ON u.id_uzytkownika = c.id_uzytkownika
              JOIN gildie g ON g.id_gildii = c.id_gildii
+             WHERE ' . $this->qualified() . '
              ORDER BY c.punkty_xp DESC, c.id_czlonka LIMIT ' . max(1, $limit));
     }
 }

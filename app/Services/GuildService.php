@@ -6,12 +6,14 @@ namespace App\Services;
 
 use App\Exceptions\ApiException;
 use App\Repositories\GuildRepository;
+use App\Repositories\SeasonRepository;
 use App\Repositories\TaskRepository;
 use App\Support\Database;
+use Illuminate\Database\QueryException;
 
 final class GuildService
 {
-    public function __construct(private GuildRepository $guilds, private TaskRepository $tasks, private Database $db, private Access $access, private AttemptLimiter $limiter)
+    public function __construct(private GuildRepository $guilds, private TaskRepository $tasks, private Database $db, private Access $access, private AttemptLimiter $limiter, private SeasonRepository $seasons)
     {
     }
 
@@ -42,11 +44,15 @@ final class GuildService
             throw new ApiException('Nieprawidłowy kod zaproszenia.', 404);
         }
         $guildId = (int)$guild['id_gildii'];
-        $this->guilds->member($uid, $guildId) === null || throw new ApiException('Już należysz do tej gildii.', 409);
-        $this->db->transaction(function () use ($uid, $guildId, $class) {
-            $role = $this->guilds->countMembers($guildId) === 0 ? 'MISTRZ_GRY' : 'GRACZ';
-            $this->guilds->addMember($uid, $guildId, $role, $class, 50);
-        });
+        try {
+            $this->db->transaction(function () use ($uid, $guildId, $class) {
+                $role = $this->guilds->countMembers($guildId) === 0 ? 'MISTRZ_GRY' : 'GRACZ';
+                $this->guilds->member($uid, $guildId) === null || throw new ApiException('Już należysz do tej gildii.', 409);
+                $this->guilds->addMember($uid, $guildId, $role, $class, 50);
+            });
+        } catch (QueryException $e) {
+            throw ($e->errorInfo[1] ?? 0) === 1062 ? new ApiException('Już należysz do tej gildii.', 409) : $e;
+        }
         $this->limiter->clear('kod', '');
         return $guildId;
     }
@@ -76,6 +82,7 @@ final class GuildService
         $self = (int)$target['id_uzytkownika'] === $uid;
         if (!$self) {
             $this->access->master($uid, $guildId);
+            $this->seasons->active() === null || throw new ApiException('W trakcie sezonu Mistrz Gry nie może usuwać członków. Zrób to po jego zakończeniu.', 409);
         }
         $this->db->transaction(function () use ($memberId, $guildId, $target, $self) {
             $members = $this->guilds->countMembers($guildId);

@@ -13,7 +13,7 @@ use DateTime;
 
 final class SeasonService
 {
-    public function __construct(private SeasonRepository $seasons, private RankingRepository $ranking, private GuildRepository $guilds, private Database $db, private NotificationService $notes)
+    public function __construct(private SeasonRepository $seasons, private RankingRepository $ranking, private GuildRepository $guilds, private Database $db, private NotificationService $notes, private Access $access)
     {
     }
 
@@ -24,12 +24,13 @@ final class SeasonService
 
     private function standings(string $from, string $to): array
     {
-        return Ranking::guilds($this->guilds->all(), $this->ranking->guildPoints($from, $to), $this->ranking->memberCounts());
+        $counts = $this->ranking->memberCounts();
+        return Ranking::guilds(Ranking::qualifying($this->guilds->all(), $counts), $this->ranking->guildPoints($from, $to), $counts);
     }
 
     public function start(int $uid, string $name, string $desc, int $days): int
     {
-        $this->guilds->isMaster($uid) || throw new ApiException('Sezon może rozpocząć tylko Mistrz Gry.', 403);
+        $this->access->admin($uid);
         $days >= SEASON_MIN_DAYS && $days <= SEASON_MAX_DAYS || throw new ApiException('Sezon trwa od ' . SEASON_MIN_DAYS . ' do ' . SEASON_MAX_DAYS . ' dni.');
         return $this->db->transaction(function () use ($uid, $name, $desc, $days) {
             $this->seasons->active() === null || throw new ApiException('Sezon już trwa. Zakończ go, zanim zaczniesz nowy.', 409);
@@ -41,9 +42,9 @@ final class SeasonService
 
     public function finish(int $uid, int $seasonId): void
     {
+        $this->access->admin($uid);
         $season = $this->seasons->find($seasonId) ?? throw new ApiException('Nie znaleziono sezonu.', 404);
         $season['status'] === 'AKTYWNY' || throw new ApiException('Ten sezon jest już zakończony.', 409);
-        (int)$season['utworzony_przez'] === $uid || throw new ApiException('Sezon może zakończyć tylko jego założyciel.', 403);
         $this->finalize($season);
     }
 
@@ -117,13 +118,14 @@ final class SeasonService
             $table = $this->standings($from, $to);
             $left = (int)$today->diff(new DateTime($active['data_koniec']))->format('%r%a');
             $current = ['id_sezonu' => (int)$active['id_sezonu'], 'nazwa' => $active['nazwa'], 'opis' => $active['opis'], 'data_start' => $active['data_start'], 'data_koniec' => $active['data_koniec'],
-                        'dni_do_konca' => max(0, $left), 'moj' => (int)$active['utworzony_przez'] === $uid];
+                        'dni_do_konca' => max(0, $left)];
         }
         $previous = $last === null ? null : $this->summary($last, $this->seasons->results((int)$last['id_sezonu']));
         $earlier = $this->seasons->finished(SEASON_HISTORY_LIMIT, $last === null ? 0 : (int)$last['id_sezonu']);
         $results = $this->seasons->resultsFor(array_map(static fn (array $e): int => (int)$e['id_sezonu'], $earlier));
         $history = array_map(fn (array $e): array => $this->summary($e, $results[(int)$e['id_sezonu']] ?? []), $earlier);
         return [
+            'admin' => $this->access->isAdmin($uid),
             'sezon' => $current,
             'gildie' => $table,
             'poprzedni_sezon' => $previous,
@@ -131,7 +133,7 @@ final class SeasonService
             'gracze_tydzien' => Ranking::players($this->ranking->topMembers($week[0], $week[1], 10)),
             'gracze_ogolem' => Ranking::players($this->ranking->topMembersAllTime(10)),
             'odznaki' => $this->seasons->badgesOf($uid),
-            'nagrody' => ['miejsca' => SEASON_PRIZES, 'mvp' => SEASON_MVP_GOLD],
+            'nagrody' => ['miejsca' => SEASON_PRIZES, 'mvp' => SEASON_MVP_GOLD, 'min_czlonkow' => RANKING_MIN_MEMBERS],
         ];
     }
 }

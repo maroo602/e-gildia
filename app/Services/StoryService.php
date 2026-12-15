@@ -10,7 +10,7 @@ use App\Support\UserSession;
 
 final class StoryService
 {
-    public function __construct(private LlmClient $llm, private UserSession $session, private Access $access)
+    public function __construct(private LlmClient $llm, private UserSession $session, private Access $access, private LlmQuota $quota)
     {
     }
 
@@ -18,6 +18,7 @@ final class StoryService
     {
         $this->access->master($uid, $guildId);
         $title !== '' || throw new ApiException('Wpisz tytuł zadania przed użyciem generatora.');
+        $this->quota->take($uid);
         $this->session->throttle('llm_calls', 20, 600, 2);
         $this->session->close();
 
