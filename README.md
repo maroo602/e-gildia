@@ -34,9 +34,9 @@ Rywalizację zapewniają rankingi graczy i gildii razem z sezonowym konkursem mi
 Aplikacja startuje z pustą bazą, bez gotowych kont.
 
 1. Na ekranie logowania wybierz *Rejestracja*, podaj nazwę użytkownika (unikalną), e-mail i hasło (co najmniej 8 znaków) oraz klasy postaci. Pierwsze zarejestrowane konto ma numer 1 i jest administratorem, więc zarejestruj je jako pierwsze.
-2. Po zalogowaniu w zakładce *Gildia* załóż gildię. Zostajesz w niej Mistrzem Gry: zakładasz zadania, przypisujesz je członkom i zatwierdzasz ich wykonanie (wtedy członkowie dostają XP i złoto).
+2. Po zalogowaniu w zakładce *Gildia* załóż gildię. Zostajesz w niej Mistrzem Gry: zakładasz zadania, przypisujesz je członkom i zatwierdzasz ich wykonanie.
 3. Kod zaproszenia widoczny w zakładce *Gildia* przekaż zespołowi. Pozostałe osoby rejestrują się i wpisują ten kod w polu *Dołącz kodem zaproszenia*.
-4. Sezon konkursu między gildiami rozpoczyna i kończy administrator aplikacji w zakładce *Ranking*. Administratorem jest konto z numeru podanego w `EGILDIA_ADMINS` w pliku `.env` (domyślnie `1`, czyli pierwsze założone konto). Do rankingów (gildii w sezonie, graczy tygodnia i wszech czasów) liczą się tylko gildie, które mają co najmniej 2 członków. W trakcie sezonu Mistrz Gry nie może usuwać członków gildii. Złoto członkowie wydają w zakładce *Sklep*.
+4. Sezon konkursu między gildiami rozpoczyna i kończy administrator aplikacji w zakładce *Ranking*. Do rankingów liczą się tylko gildie, które mają co najmniej 2 członków. W trakcie sezonu Mistrz Gry nie może usuwać członków gildii. Złoto członkowie wydają w zakładce *Sklep*.
 
 ## Konfiguracja (`.env`)
 
@@ -47,7 +47,7 @@ Aplikacja startuje z pustą bazą, bez gotowych kont.
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | połączenie z bazą MySQL |
 | `LLM_KEY` | klucz API modelu językowego |
 | `LLM_MODEL`, `LLM_BASE` | model (domyślnie `openai/gpt-oss-120b`) i adres API zgodnego z OpenAI (domyślnie `https://api.groq.com/openai/v1`) |
-| `EGILDIA_ADMINS` | numery kont administratorów (kolumna `id_uzytkownika` w tabeli `uzytkownicy`), oddzielone przecinkami, np. `1,4`; tylko oni rozpoczynają i kończą sezony (domyślnie `1`) |
+| `EGILDIA_ADMINS` | numery kont administratorów (kolumna `id_uzytkownika` w tabeli `uzytkownicy`, domyślnie 1) |
 | `MAIL_MODE` | `log` (domyślnie): wiadomości, w tym kody resetu hasła, zapisują się w pliku `storage/app/poczta.log.php`; `mail`: wysyłka funkcją `mail()` PHP |
 | `MAIL_FROM` | adres nadawcy przy `MAIL_MODE=mail` |
 
