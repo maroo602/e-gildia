@@ -2,8 +2,8 @@
 
 return [
     'llm_key' => env('LLM_KEY', ''),
-    'llm_model' => env('LLM_MODEL', 'gpt-4o-mini'),
-    'llm_base' => env('LLM_BASE', 'https://api.openai.com/v1'),
+    'llm_model' => env('LLM_MODEL', 'openai/gpt-oss-120b'),
+    'llm_base' => env('LLM_BASE', 'https://api.groq.com/openai/v1'),
 
     'admins' => env('EGILDIA_ADMINS', ''),
 
