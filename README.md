@@ -27,7 +27,13 @@ Rywalizację zapewniają rankingi graczy i gildii razem z sezonowym konkursem mi
    composer install
    ```
    Poczekaj do końca. W folderze pojawi się katalog `vendor`.
-5. **Otwórz aplikację** w przeglądarce: `http://localhost/e_gildia/public/`
+5. Utwórz plik .env i klucz aplikacji. W tym samym terminalu wpisz:
+   ```
+   copy .env.example .env
+   php artisan key:generate
+   ```
+   W pliku .env uzupełnij LLM_KEY (bez klucza aplikacja używa gotowych szablonów opisów).
+6. **Otwórz aplikację** w przeglądarce: `http://localhost/e_gildia/public/`
 
 ## Pierwsze kroki
 
@@ -42,7 +48,7 @@ Aplikacja startuje z pustą bazą, bez gotowych kont.
 
 | Zmienna | Znaczenie |
 |---|---|
-| `APP_URL` | adres aplikacji (domyślnie `localhost\e_gildia\public`) |
+| `APP_URL` | adres aplikacji (domyślnie `http://localhost/e_gildia/public`) |
 | `APP_DEBUG` | `false`; szczegóły błędów trafiają do `storage/logs/laravel.log` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | połączenie z bazą MySQL |
 | `LLM_KEY` | klucz API modelu językowego |
